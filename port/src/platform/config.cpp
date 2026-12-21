@@ -18,19 +18,12 @@ const int MaxKey     = 32;
 const int MaxValue   = 64;
 const int MaxLine    = 256;
 
-// Every setting the game reads; other keys are reported as unknown.
 const char* const Known[] =
 {
-    // For the player.
     "music_volume", "effects_volume", "fit_4_3", "track_survey",
-    // Reading ahead (src/port/preload.cpp, pictures.cpp).
     "preload", "picture_helpers", "preload_delay",
-    // Extreme Racers: threads for pictures and vertices (src/port/pictures.cpp, opengl.cpp), pictures as slow as on the Vita.
     "picture_threads", "vertex_threads", "picture_delay", "view_edges", "view_spill",
-    // Tests: input script (src/port/input.cpp), log of Windows calls (calltrace.cpp), checks of a traced build
-    // (functiontrace.cpp), what plays and the sound itself (src/lib/audio.cpp).
     "input_script", "console_log", "sound", "sound_record", "record", "snapshot", "snapshot_state", "profile_states", "translated", "call_trace", "call_times", "stack_check", "number_check", "file_check", "profile", "audio_log", "audio_dump", "timing_log",
-    // Renderer and cores.
     "alpha_draw_order", "gxm_precomputed", "gxm_lists", "gxm_core2", "cull_swap", "shader_precision", "particle_precision",
     "use_core3", "core3_tasks", "debug_frame_dump", "gpu_scene_log",
 };
@@ -69,7 +62,6 @@ bool isSpace(char c)
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
 
-// Trims spaces and line ends in place; returns the trimmed start.
 char* trim(char* text)
 {
     while (isSpace(*text))
@@ -80,8 +72,6 @@ char* trim(char* text)
     return text;
 }
 
-// Reads one line into line; false at the end of the file. A line longer than the buffer is consumed whole and
-// returned as too long.
 bool readLine(FILE* file, char* line, int size, bool* tooLong)
 {
     if (!fgets(line, size, file))
@@ -148,7 +138,6 @@ void Config::load(const char* path)
             logError("config line %d: more than %d entries, %s ignored", number, MaxEntries, key);
             continue;
         }
-        // Unknown keys are kept too, so that a repeat is not reported again; nothing reads them.
         Entry& entry = s_entries[s_count++];
         strcpy(entry.key, key);
         strcpy(entry.value, value);

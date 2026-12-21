@@ -4,7 +4,6 @@
 #include <x86.h>
 #include <winapi/types.h>
 
-
 namespace win32 { class WinApplication; }
 
 namespace win32 { namespace user32
@@ -110,7 +109,6 @@ BOOL UnhookWindowsHookEx(WinApplication* app, x86::CPU& cpu,
                          HHOOK hhk);
 void keybd_event(WinApplication* app, x86::CPU& cpu,
                  BYTE bVk, BYTE bScan, DWORD dwFlags, ULONG_PTR dwExtraInfo);
-// cdecl with variable arguments: reads them from the guest stack itself.
 int wsprintfA(WinApplication* app, x86::CPU& cpu);
 int wvsprintfA(WinApplication* app, x86::CPU& cpu,
                LPSTR lpOutput, LPCSTR lpFmt, x86::reg32 arglist);
@@ -136,7 +134,6 @@ BOOL SetRect(WinApplication* app, x86::CPU& cpu,
              LPRECT lprc, int xLeft, int yTop, int xRight, int yBottom);
 BOOL UnregisterClassA(WinApplication* app, x86::CPU& cpu,
                       LPCSTR lpClassName, HINSTANCE hInstance);
-// Resolved at run time by the CRT's error box (LoadLibraryA("user32.dll")).
 HWND GetActiveWindow(WinApplication* app, x86::CPU& cpu);
 HWND GetLastActivePopup(WinApplication* app, x86::CPU& cpu,
                         HWND hWnd);

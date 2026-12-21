@@ -1,7 +1,3 @@
-// Drawing the surfaces of a frame (rendererx86.dll): most of the time of a race. The translated functions set every state of
-// OpenGL for each pass of a material and reset it afterwards; here a material becomes a list of passes, which gl::drawSurface
-// draws at once. Materials with something rare in them, effects that change the vertices for example, are left to the
-// translated functions.
 #include "native.h"
 #include "opengl.h"
 
@@ -25,14 +21,12 @@ void sub_56f714(App* app, x86::CPU& cpu);
 void sub_56fcc4(App* app, x86::CPU& cpu);
 void sub_58668d(App* app, x86::CPU& cpu);
 
-// fastrender.cpp
 bool mayBeSeen(const float* clip, const float* low, const float* high);
 void multiply(const float* a, const float* b, float* out);
 
 namespace
 {
 
-// A surface: 0x37 words in the variable of the one being drawn, three more in the list of the frame.
 enum { Flags, Vertices, Indices, Sets, Positions, Normals, Coordinates, Colours = 14, List, Strip, StripCount, Special,
        Low = 0x25, High = 0x28, Centre = 0x2b, Radius = 0x2e, Material = 0x37, Order, Matrix, CurrentWords = 0x37 };
 enum : reg32 { Changes = 6, Shadow = 0x100, FirstBlock = 0x700000 };
@@ -43,12 +37,11 @@ enum : reg32
     World = 0x5d4180, View = 0x5d41c0, Projection = 0x5d4200, ModelView = 0x5d4240, Inverse = 0x5d4280, Clip = 0x5d42c0,
     Time = 0x5d4310, Flat = 0x5d4314, MatrixCount = 0x5b7aac, Matrices = 0x5b7ab0, MatrixSize = 0xc0, ListCount = 0x5b7ac8, ListStart = 0x5b7ad0,
     DrawnVertices = 0x622b2c, DrawnTriangles = 0x622b30, DrawnSurfaces = 0x622b34,
-    UseStrips = 0x622b40, TurnedRound = 0x622b54, LastBeforeShadows = 0x623b88          // numbers of settings
+    UseStrips = 0x622b40, TurnedRound = 0x622b54, LastBeforeShadows = 0x623b88
 };
 
 inline float number(reg32 bits) { float f; memcpy(&f, &bits, 4); return f; }
 
-// Colours that change with the time or belong to the object: the original works them out, for one vertex.
 void changingColour(App* app, x86::CPU& cpu, const reg32* s, reg32 pass, bool fromArray, float* colour)
 {
     for (reg32 to : { reg32(Current), reg32(Drawn) })
@@ -65,7 +58,6 @@ void changingColour(App* app, x86::CPU& cpu, const reg32* s, reg32 pass, bool fr
             colour[i] = float(*at<uint8_t>(Scratch + reg32(i))) / 255.0f;
 }
 
-// Movements of the texture on the surface, the last one first. False: one that is not done here.
 bool moveTexture(const reg32* p, float* m)
 {
     enum { Count = 0x18c / 4, First = 0x190 / 4, Words = 5, Scroll = 2, ScrollInSteps = 3, Scale = 5 };
@@ -89,7 +81,6 @@ bool moveTexture(const reg32* p, float* m)
     return true;
 }
 
-// What one pass of a material means for this surface. False: something that only the original does.
 bool passOf(App* app, x86::CPU& cpu, const reg32* s, const reg32* p, bool model, gl::Pass& out)
 {
     enum { Bundled = 1, Textures = 0x88 / 4, Kind = 0x108 / 4, Generator = 0x110 / 4, Set = 0x114 / 4, Rate = 0x13c / 4, Pictures = 0x140 / 4, Source = 0x144 / 4, Target = 0x148 / 4,
@@ -153,7 +144,6 @@ bool passOf(App* app, x86::CPU& cpu, const reg32* s, const reg32* p, bool model,
     return true;
 }
 
-// What turns the view into the directions of the cube maps: 0x564bc3 without the place.
 const float* viewTurn()
 {
     static float s_turn[16];
@@ -163,7 +153,6 @@ const float* viewTurn()
     return s_turn;
 }
 
-// 0x5720bf: a surface with a material. clip: projection * modelview when they are not in the state yet. False: nothing has been drawn, the original has to.
 bool draw(App* app, x86::CPU& cpu, const reg32* s, reg32 material, const float* clip, reg32 place)
 {
     enum { Front = 1, Last = 2, Cull = 0x88 / 4, Deform = 0x90 / 4, Sprites = 0xb8 / 4, Count = 0xbc / 4, First = 0xc0 / 4, PassWords = 0x1fc / 4, Registers = 0x10a0 / 4, MostPasses = 8 };
@@ -193,7 +182,7 @@ bool draw(App* app, x86::CPU& cpu, const reg32* s, reg32 material, const float* 
     surface.indices = surface.strip ? s[Strip] : s[List];
     surface.count = surface.strip ? s[StripCount] : s[Indices];
     surface.last = (m[0] & Last) != 0;
-    bool front = m[Cull] == 0x404;                              // the side that is left out
+    bool front = m[Cull] == 0x404;
     if (!word(Flat) && setting(word(TurnedRound)) > 0.5f)
         front = !front;
     surface.cull = !(m[0] & Front) ? 1 : front ? 3 : 2;
@@ -212,7 +201,7 @@ bool draw(App* app, x86::CPU& cpu, const reg32* s, reg32 material, const float* 
 namespace native
 {
 
-void sub_5720bf(App* app, x86::CPU& cpu)        // draws the current surface with a material
+void sub_5720bf(App* app, x86::CPU& cpu)
 {
     if (translated() || !draw(app, cpu, at<reg32>(Current), argument(cpu, 0), nullptr, 0))
         sub_5720bf_guest(app, cpu);
@@ -220,15 +209,14 @@ void sub_5720bf(App* app, x86::CPU& cpu)        // draws the current surface wit
         leave(cpu);
 }
 
-// Draws the surfaces that the objects and the world have put into the list of the frame, by material, and the shadows in between.
 void sub_56fb17(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_56fb17)
-    static reg32 s_places, s_frame;                             // one list follows the other in a frame: the places go on
+    static reg32 s_places, s_frame;
     const int count = int(word(ListCount));
     if (count > 1)
         call(app, cpu, &sub_58668d, { word(ListStart), reg32(count), 4, 0x56ee7a });
-    call(app, cpu, &sub_56ec59, {});                            // the lights into the view
+    call(app, cpu, &sub_56ec59, {});
     const int before = std::max(0, int(setting(word(LastBeforeShadows))));
     if (s_frame != gl::frameNumber())
         s_frame = gl::frameNumber(), s_places = 0;
@@ -257,7 +245,7 @@ void sub_56fb17(App* app, x86::CPU& cpu)
         }
         if (!mayBeSeen(at<float>(Clip), reinterpret_cast<const float*>(s) + Low, reinterpret_cast<const float*>(s) + High))
             continue;
-        if (s[Material] >= 0x400 || !draw(app, cpu, s, s[Material], at<float>(Clip), s_places + placed + 1))    // from 0x400 on: a texture by itself
+        if (s[Material] >= 0x400 || !draw(app, cpu, s, s[Material], at<float>(Clip), s_places + placed + 1))
         {
             const float* v = at<float>(ModelView), * c = reinterpret_cast<const float*>(s) + Centre;
             const float centre[3] = { v[0] * c[0] + v[4] * c[1] + v[8] * c[2] + v[12], v[1] * c[0] + v[5] * c[1] + v[9] * c[2] + v[13], v[2] * c[0] + v[6] * c[1] + v[10] * c[2] + v[14] };
@@ -272,7 +260,7 @@ void sub_56fb17(App* app, x86::CPU& cpu)
     }
     if (!shadows)
         call(app, cpu, &sub_56f714, { 0 });
-    for (Function aid : { &sub_56ee93, &sub_56eff9, &sub_56f252, &sub_56f5b8 })        // lines, normals and so on, when they are switched on
+    for (Function aid : { &sub_56ee93, &sub_56eff9, &sub_56f252, &sub_56f5b8 })
         call(app, cpu, aid, { 0 });
     s_places += word(MatrixCount);
     word(ListCount) = word(MatrixCount) = 0;

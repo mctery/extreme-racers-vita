@@ -1,5 +1,3 @@
-// game.exe: moving a box through the world, which the cars do many times in each step of the race (20 per second). The
-// calculations are those of the translated functions, in the same order and precision, so the cars drive the same.
 #include "native.h"
 
 #include <cmath>
@@ -16,15 +14,14 @@ namespace
 {
 
 struct Plane { float normal[3], distance; };
-struct Node { reg32 plane; int32_t front, back; };              // below 0 there is nothing more: Solid or free
+struct Node { reg32 plane; int32_t front, back; };
 struct World { reg32 unused[3], planes, nodes; };
-struct Box { float axes[3][3], sizes[3]; };                     // half of its sizes
+struct Box { float axes[3][3], sizes[3]; };
 struct Hit { float place[3], normal[3], distance, fraction; reg32 inside, allInside; };
 enum : int32_t { Solid = -2, Free = -1 };
 
 inline double dot(const float* a, const float* b) { return double(a[2]) * b[2] + double(a[1]) * b[1] + double(a[0]) * b[0]; }
 
-// How far the box goes to both sides of a plane through its middle.
 inline float reachOf(const Plane& p, const Box& box)
 {
     const float c = float(fabs(double(float(dot(p.normal, box.axes[2]) * box.sizes[2]))));
@@ -32,7 +29,7 @@ inline float reachOf(const Plane& p, const Box& box)
     return float(fabs(double(float(dot(p.normal, box.axes[0]) * box.sizes[0]))) + b);
 }
 
-int32_t touched(const World& world, int32_t node, const Box& box, const float* place)      // 0x401932: Solid or Free
+int32_t touched(const World& world, int32_t node, const Box& box, const float* place)
 {
     const Plane* planes = at<Plane>(world.planes);
     const Node* nodes = at<Node>(world.nodes);
@@ -59,8 +56,6 @@ int32_t touched(const World& world, int32_t node, const Box& box, const float* p
 
 struct Way { const World& world; const Box& box; Hit& hit; const Plane* planes; const Node* nodes; };
 
-// 0x401aad: from and to are the ends of the part of the way in this node, begin and end how far along the way they are. to
-// moves back to the first hit. Not 0: there was one.
 reg32 move(const Way& w, int32_t number, const float* from, float* to, float begin, float end)
 {
     const double Margin = 0.001f;
@@ -84,7 +79,6 @@ reg32 move(const Way& w, int32_t number, const float* from, float* to, float beg
         const double reach = reachOf(p, w.box);
         const float direction[3] = { float(double(to[0]) - from[0]), float(double(to[1]) - from[1]), float(double(to[2]) - from[2]) };
         const bool forward = dot(direction, p.normal) > 0;
-        // First the side it comes from, then the other one.
         const int32_t first = forward ? node.back : node.front, second = forward ? node.front : node.back;
         const double side = forward ? -reach : reach, margin = forward ? Margin : -Margin;
         const auto split = [&](double a, double b, float* middle)
@@ -122,7 +116,7 @@ reg32 move(const Way& w, int32_t number, const float* from, float* to, float beg
             return result;
         if (!(inA && inB))
         {
-            float* middle = middles[used ^= 1];                 // from may still be the other one
+            float* middle = middles[used ^= 1];
             const float until = split(a, b, middle);
             if (touched(w.world, second, w.box, middle) != Free)
             {
@@ -147,7 +141,7 @@ reg32 move(const Way& w, int32_t number, const float* from, float* to, float beg
 namespace native
 {
 
-void sub_401aad(App* app, x86::CPU& cpu)        // world, box, node, from, to, begin, end, what has been hit
+void sub_401aad(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_401aad)
     const World& world = *pointer<World>(cpu, 0);
@@ -156,7 +150,7 @@ void sub_401aad(App* app, x86::CPU& cpu)        // world, box, node, from, to, b
     leave(cpu);
 }
 
-void sub_401932(App* app, x86::CPU& cpu)        // world, node, box, place
+void sub_401932(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_401932)
     cpu.eax = argument(cpu, 0) ? reg32(touched(*pointer<World>(cpu, 0), int32_t(argument(cpu, 1)), *pointer<Box>(cpu, 2), pointer<float>(cpu, 3))) : reg32(Free);

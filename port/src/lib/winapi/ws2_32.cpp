@@ -11,7 +11,6 @@ static const SOCKET INVALID_SOCKET = 0xffffffff;
 static const int WSASYSNOTREADY = 10091;
 static const int WSANOTINITIALISED = 10093;
 
-// A socket call without a started Winsock: SOCKET_ERROR with WSANOTINITIALISED, as Windows answers.
 static int notInitialised(WinApplication* app, x86::CPU& cpu, const char* api)
 {
     offline(app, cpu, api);
@@ -29,10 +28,6 @@ static WORD swap16(WORD value)
     return WORD((value >> 8) | (value << 8));
 }
 
-// The network subsystem is never ready, so Winsock is never started.
-
-
-// The calling thread's last error, as GetLastError.
 int WSAGetLastError(WinApplication* app, x86::CPU& cpu)
 {
     return int(app->getMemory<x86::reg32>(cpu.efs + teb::LastError));
@@ -54,15 +49,12 @@ int WSAIoctl(WinApplication* app, x86::CPU& cpu, SOCKET s, DWORD dwIoControlCode
     return notInitialised(app, cpu, "WSAIoctl");
 }
 
-
-
 int shutdown(WinApplication* app, x86::CPU& cpu, SOCKET s, int how)
 {
     RC_USE(s);
     RC_USE(how);
     return notInitialised(app, cpu, "shutdown");
 }
-
 
 int connect(WinApplication* app, x86::CPU& cpu, SOCKET s, x86::reg32 name, int namelen)
 {
@@ -88,8 +80,6 @@ SOCKET accept(WinApplication* app, x86::CPU& cpu, SOCKET s, x86::reg32 addr, x86
     return INVALID_SOCKET;
 }
 
-
-
 int getsockopt(WinApplication* app, x86::CPU& cpu, SOCKET s, int level, int optname, x86::reg32 optval,
                x86::reg32 optlen)
 {
@@ -110,7 +100,6 @@ int send(WinApplication* app, x86::CPU& cpu, SOCKET s, x86::reg32 buf, int len, 
     return notInitialised(app, cpu, "send");
 }
 
-
 int recv(WinApplication* app, x86::CPU& cpu, SOCKET s, x86::reg32 buf, int len, int flags)
 {
     RC_USE(s);
@@ -119,7 +108,6 @@ int recv(WinApplication* app, x86::CPU& cpu, SOCKET s, x86::reg32 buf, int len, 
     RC_USE(flags);
     return notInitialised(app, cpu, "recv");
 }
-
 
 int select(WinApplication* app, x86::CPU& cpu, int nfds, x86::reg32 readfds, x86::reg32 writefds,
            x86::reg32 exceptfds, x86::reg32 timeout)
@@ -148,7 +136,6 @@ int getsockname(WinApplication* app, x86::CPU& cpu, SOCKET s, x86::reg32 name, x
     return notInitialised(app, cpu, "getsockname");
 }
 
-// No host entry: NULL with WSANOTINITIALISED.
 x86::reg32 gethostbyname(WinApplication* app, x86::CPU& cpu, LPCSTR name)
 {
     RC_USE(name);

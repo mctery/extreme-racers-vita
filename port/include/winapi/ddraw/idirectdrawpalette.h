@@ -4,7 +4,6 @@
 #include <winapi/com.h>
 #include <lib/palette.h>
 
-
 namespace win32 { namespace ddraw
 {
 
@@ -43,4 +42,4 @@ private:
 
 }}
 
-#endif /*!DDRAW_IDIRECTDRAWPALETTE_H_*/
+#endif

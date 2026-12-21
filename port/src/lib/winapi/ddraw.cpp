@@ -6,10 +6,8 @@
 #include <lib/library.h>
 #include <winapi/wrapper.h>
 
-
 namespace win32 { namespace ddraw
 {
-
 
 HRESULT DirectDrawCreate(WinApplication* app, x86::CPU& cpu,
                          GUID* lpGUID, x86::reg32* lplpDD, void* pUnkOuter)
@@ -22,7 +20,6 @@ HRESULT DirectDrawCreate(WinApplication* app, x86::CPU& cpu,
     return 0;
 }
 
-// No DirectDraw devices are reported.
 HRESULT DirectDrawEnumerateExA(WinApplication* app, x86::CPU& cpu,
                                x86::reg32 lpCallback, x86::reg32 lpContext, DWORD dwFlags)
 {

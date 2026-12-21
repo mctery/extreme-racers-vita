@@ -1,4 +1,3 @@
-"""Lists UTF-16LE and ASCII strings of a PE file with their virtual addresses: strings16.py <file> [min length]"""
 import re, struct, sys
 d = open(sys.argv[1], 'rb').read(); n = int(sys.argv[2]) if len(sys.argv) > 2 else 4
 u32 = lambda o: struct.unpack_from('<I', d, o)[0]; u16 = lambda o: struct.unpack_from('<H', d, o)[0]

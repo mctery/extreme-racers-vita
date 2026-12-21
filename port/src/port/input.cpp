@@ -1,25 +1,3 @@
-// The Vita's controls as the engine's own keys, mouse and joystick. The renderer normally reads them with DirectInput and hands
-// them to three functions of the engine; they are called from here instead. (Its way without DirectInput, window messages,
-// looks up arrow keys and released keys outside its table.) The actions are the ones the game's settings file binds.
-//
-//   Left stick    steering (analog)           D-pad         arrow keys: steer, accelerate, brake
-//   Cross, R      accelerate                  Square, L     brake, reverse
-//   Circle        nitro                       Triangle      camera
-//   Start         pause                       Select        escape
-//   In menus      D-pad, left stick: from button to button. Cross: press. Circle: back. Or touch the screen
-//
-// input_script=<file> in er.cfg plays a file of the data folder, one command per line:
-//   wait <ms> | press <button> [ms] | hold <button> | release <button> | stick <x> | mouse <dx> <dy> | shot <name> | log <text>
-//   menu                        waits until a page of the menus has been drawn
-//   race                        waits until a race has been loaded and drawn
-//   console <command>           gives the engine a command of its console, for example r_shadows 0
-//   autopilot                   the game's own driver takes the player's car until the race is over
-//   finish                      counts all laps as driven
-//   draws                       writes the draws of the next frame to the log
-//   poke <address> <value>      changes a word of the game's memory
-//   peek <address> [words]      writes words of the game's memory to the log
-//   buttons                     writes the buttons of the menu page to the log
-//   snap <name>                 writes the memory to <name>.snap after the next command, for scripts/replay.py
 #include "opengl.h"
 #include "snapshot.h"
 #include <lib/heap.h>
@@ -44,10 +22,10 @@ namespace win32
 namespace
 {
 
-const x86::reg32 KeyEvent = 0x407b16, MouseMoved = 0x407b29, AxisMoved = 0x407b3c;      // (key, down), (x, y), (axis, -1000 to 1000)
-const x86::reg32 AddCommand = 0x404106;     // (0, text): runs it with the next ones
-const x86::reg32 SaveSettings = 0x407515;   // writes autoexec.cfg, which also holds the progress of the championship
-enum { KeyEscape = 0, KeyP = 24, KeyUp = 67, KeyDown, KeyLeft, KeyRight, Mouse1 = 100, Joystick = 106 };   // Joystick + 1: joy1_btn1
+const x86::reg32 KeyEvent = 0x407b16, MouseMoved = 0x407b29, AxisMoved = 0x407b3c;
+const x86::reg32 AddCommand = 0x404106;
+const x86::reg32 SaveSettings = 0x407515;
+enum { KeyEscape = 0, KeyP = 24, KeyUp = 67, KeyDown, KeyLeft, KeyRight, Mouse1 = 100, Joystick = 106 };
 
 struct Button { const char* name; unsigned mask; int keys[2]; };
 const Button s_buttons[] =
@@ -62,26 +40,18 @@ const Button s_buttons[] =
 
 struct Pad { unsigned buttons = 0; int mouseX = 0, mouseY = 0, steering = 0, upright = 0; bool touched = false; float touchX = 0, touchY = 0; };
 
-// ---- Menus ----
-
-// Who gets the keys: bit 0 the console, bit 1 the menus (uix86.dll), otherwise the game. The menus are laid out on 640x480,
-// shown in the middle of the screen; the pointer's tip is 20 to the right of and below its position. The button below it is the
-// chosen one. The pointer itself is not shown (screen.cpp).
-// The question of the pause (cgamex86.dll) is laid out the same way and has a pointer and buttons of its own.
 const x86::reg32 KeyCatcher = 0x507228, InRace = 0x67178c, Paused = 0x671790, PauseButtons = 0x6715c0, PauseButtonSize = 0xcc;
 
-const x86::reg32 QuitVisible = 0x6f3e24;    // the button of the main menu: applications of the Vita are closed from outside
+const x86::reg32 QuitVisible = 0x6f3e24;
 
-// The publisher's logo stays for 5 seconds before the main menu, and for 3 whatever key is pressed. Its time begins 3 seconds
-// earlier here: a button takes it away at once, and without one it stays for 2 seconds.
 const x86::reg32 Page = 0x6f3fa4, LogoPage = 0x6951d3, LogoSince = 0x6f4040, OptionsPage = 0x696321;
 
-struct Surface { x86::reg32 pointer; float left, scaleX, scaleY; };     // pointer: x and y, one after the other
+struct Surface { x86::reg32 pointer; float left, scaleX, scaleY; };
 const Surface Menus = { 0x6f3fac, (960 - 640 * 544.0f / 480) / 2, 544.0f / 480, 544.0f / 480 }, Pause = { 0x671768, Menus.left, Menus.scaleX, Menus.scaleY };
 
 struct Rectangle { float x, y, width, height; x86::reg32 button; };
-std::vector<Rectangle> s_drawn;             // the buttons of the frame being drawn
-std::vector<Rectangle> s_shown;             // of the one before
+std::vector<Rectangle> s_drawn;
+std::vector<Rectangle> s_shown;
 
 void setWord(x86::reg32 address, int32_t value) { memcpy(g_guestBase + address, &value, 4); }
 int32_t& word(x86::reg32 address) { return *reinterpret_cast<int32_t*>(g_guestBase + address); }
@@ -105,8 +75,6 @@ bool onButton(const Surface& on)
 
 void choose(const Surface& on, const Rectangle& button) { point(on, button.x + button.width / 2, button.y + button.height / 2); }
 
-// A page with other buttons has been opened: "Start" of the two pages before a race, "No" in the question of the pause ("Exit to
-// the main menu?"), in the main menu the button used last, otherwise the first one.
 x86::reg32 s_mainMenu = 0x6f3ba0;
 
 void chooseFirst(const Surface& on)
@@ -118,7 +86,6 @@ void chooseFirst(const Surface& on)
     choose(on, s_shown[0]);
 }
 
-// To the nearest button in a direction. From a place without a button, when there is none, to the nearest at all.
 void step(const Surface& on, int dx, int dy)
 {
     const float x = float(word(on.pointer) + 20), y = float(word(on.pointer + 4) + 20);
@@ -139,17 +106,15 @@ void step(const Surface& on, int dx, int dy)
         choose(on, *best);
 }
 
-// ---- Script ----
-
 std::vector<std::string> s_lines;
 size_t s_line;
 bool s_script, s_loaded;
 uint32_t s_until;
 unsigned s_held, s_pressed;
 int s_steering;
-std::string s_command;                      // for the engine's console
+std::string s_command;
 bool s_autopilot, s_finish;
-std::string s_snap;                         // the name of a snapshot to write
+std::string s_snap;
 
 unsigned maskOf(const char* name)
 {
@@ -274,8 +239,6 @@ Pad readPad()
     return pad;
 }
 
-// Calls a function of the engine. The translation leaves out putting back ebx, esi, edi and ebp in cpu where every caller it
-// knows keeps them itself, so this has to do the same.
 void call(WinApplication* app, x86::CPU& cpu, x86::reg32 function, std::initializer_list<int> arguments)
 {
     const x86::reg32 ebx = cpu.ebx, esi = cpu.esi, edi = cpu.edi, ebp = cpu.ebp, esp = cpu.esp;
@@ -289,8 +252,6 @@ void call(WinApplication* app, x86::CPU& cpu, x86::reg32 function, std::initiali
     cpu.ebx = ebx, cpu.esi = esi, cpu.edi = edi, cpu.ebp = ebp, cpu.esp = esp;
 }
 
-
-// gamex86.dll: each thing in the world has a function that moves it. The player's car has PlayerDrives, the others ComputerDrives.
 void testDriver()
 {
     const x86::reg32 Things = 0x6449c8, Size = 0xd4, Function = 0x78, Car = 0xcc, Lap = 0x54, Laps = 0x65385c;
@@ -307,20 +268,19 @@ void testDriver()
         }
     if (s_autopilot && s_player && word(s_player + Function) == ComputerDrives && word(x86::reg32(word(s_player + Car)) + Lap) > word(Laps))
     {
-        word(s_player + Function) = PlayerDrives;           // notices the end of the race
+        word(s_player + Function) = PlayerDrives;
         s_autopilot = false;
         pf::logInfo("script: autopilot has finished");
     }
 }
 
-// Turns the controls into pointer and click; what is left in pad goes to the engine as usual.
 void menuInput(const Surface& on, Pad& pad, uint32_t now)
 {
     static unsigned s_before;
     static uint32_t s_repeat;
-    static bool s_touched, s_byTouch;                       // a finger chooses: nothing is chosen without it
+    static bool s_touched, s_byTouch;
     static int s_click;
-    static bool s_held;                                     // cross, which has only chosen something so far
+    static bool s_held;
     const unsigned directions = SCE_CTRL_UP | SCE_CTRL_DOWN | SCE_CTRL_LEFT | SCE_CTRL_RIGHT;
     unsigned held = pad.buttons & directions;
     if (!held && std::max(abs(pad.steering), abs(pad.upright)) > 600)
@@ -329,7 +289,7 @@ void menuInput(const Surface& on, Pad& pad, uint32_t now)
         s_byTouch = true;
     else if (held || (pad.buttons & SCE_CTRL_CROSS))
         s_byTouch = false;
-    static std::vector<x86::reg32> s_page;                  // the buttons of the frame before
+    static std::vector<x86::reg32> s_page;
     bool known = s_shown.empty();
     for (const Rectangle& b : s_shown)
     {
@@ -357,7 +317,7 @@ void menuInput(const Surface& on, Pad& pad, uint32_t now)
     if (pad.touched)
         point(on, (pad.touchX - on.left) / on.scaleX, pad.touchY / on.scaleY);
     if (s_touched && !pad.touched)
-        s_click = 3;                                        // the finger has left: the button below it has been drawn as chosen
+        s_click = 3;
     s_touched = pad.touched;
     unsigned keys = s_held ? 0 : pad.buttons & SCE_CTRL_CROSS;
     if (s_click && --s_click)
@@ -370,13 +330,12 @@ void menuInput(const Surface& on, Pad& pad, uint32_t now)
 
 }
 
-// Called when the engine asks for the next window message (user32.cpp), once per pass of its main loop.
 void mainLoop(WinApplication* app, x86::CPU& cpu, uint32_t now)
 {
     static uint32_t s_last;
     static unsigned s_down;
     static int s_axis;
-    if (now == s_last || !app->getMemory<x86::reg32>(0x5243ec))         // the renderer is not loaded yet
+    if (now == s_last || !app->getMemory<x86::reg32>(0x5243ec))
         return;
     s_last = now;
     if (!s_loaded)
@@ -386,7 +345,7 @@ void mainLoop(WinApplication* app, x86::CPU& cpu, uint32_t now)
         testDriver();
     if (!s_command.empty())
     {
-        static const x86::reg32 s_text = heap::allocate(1024, true);        // 16-bit characters
+        static const x86::reg32 s_text = heap::allocate(1024, true);
         for (size_t i = 0; i <= s_command.size() && i < 510; ++i)
             app->getMemory<uint16_t>(s_text + 2 * x86::reg32(i)) = i < s_command.size() ? uint16_t(uint8_t(s_command[i])) : uint16_t('\n');
         app->getMemory<uint16_t>(s_text + 2 * x86::reg32(std::min<size_t>(s_command.size(), 509) + 1)) = 0;
@@ -394,12 +353,10 @@ void mainLoop(WinApplication* app, x86::CPU& cpu, uint32_t now)
         call(app, cpu, AddCommand, { 0, int(s_text) });
     }
     const bool menu = (word(KeyCatcher) & 2) != 0, paused = !menu && word(InRace) && word(Paused);
-    if (!s_drawn.empty())                                   // several passes of this loop may follow one frame
+    if (!s_drawn.empty())
         s_shown.swap(s_drawn), s_drawn.clear();
     else if (!menu)
         s_shown.clear();
-    // The game saves when it is left with Quit. On the Vita it is closed from outside, so it saves on the way to a race, a
-    // moment after coming back, and after the options.
     static bool s_menu;
     static x86::reg32 s_page;
     static uint32_t s_saveAt;
@@ -427,8 +384,6 @@ void mainLoop(WinApplication* app, x86::CPU& cpu, uint32_t now)
             memcpy(&s_shown[i], g_guestBase + s_shown[i].button, 4 * sizeof(float));
         }
     }
-    // For the log: how long loading takes, from the last frame of a menu or race to the first of the next. Also when one stands still.
-    // The real clock: the game's stands still while it waits for pictures (opengl.cpp).
     const int place = menu && !s_shown.empty() ? 1 : !menu && word(InRace) ? 2 : 0;
     static int s_place;
     static uint32_t s_seen;
@@ -443,7 +398,6 @@ void mainLoop(WinApplication* app, x86::CPU& cpu, uint32_t now)
         call(app, cpu, MouseMoved, { pad.mouseX, pad.mouseY });
     if (pad.steering != s_axis)
         call(app, cpu, AxisMoved, { 0, s_axis = pad.steering });
-    // Two buttons may send the same key: it is down while one of them is.
     const auto down = [](unsigned buttons, int key)
     {
         for (const Button& b : s_buttons)
@@ -476,13 +430,13 @@ void sub_694fa0_guest(win32::WinApplication* app, x86::CPU& cpu);
 
 namespace native
 {
-void sub_694fa0(win32::WinApplication* app, x86::CPU& cpu)      // draws one button of a menu and tests the pointer against it
+void sub_694fa0(win32::WinApplication* app, x86::CPU& cpu)
 {
     x86::reg32 button;
     struct { float x, y, width, height; int32_t pictures[3], disabled, visible; } v;
     memcpy(&button, win32::g_guestBase + cpu.esp + 4, 4);
     memcpy(&v, win32::g_guestBase + button, sizeof(v));
-    if (v.visible && !v.disabled && v.x < 640)                  // the arrows of the language are at 8000: not to be chosen
+    if (v.visible && !v.disabled && v.x < 640)
         win32::s_drawn.push_back(win32::Rectangle{ v.x, v.y, v.width, v.height, button });
     sub_694fa0_guest(app, cpu);
 }

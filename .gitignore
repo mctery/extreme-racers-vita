@@ -1,4 +1,3 @@
-# The game: never in git (your own copy from GameTop, see docs/1-game.md)
 /original/
 /livearea/
 /analysis/*
@@ -14,7 +13,6 @@
 *.jpg
 *.snap
 
-# Builds and results
 /releases/
 /port/build/
 /port/tmp/*
@@ -24,11 +22,9 @@
 *.velf
 *.pickle
 
-# Programs and their data
 /emu*/
 /tools/
 
-# Mac and Python
 .DS_Store
 __pycache__/
 !docs/images/*.jpg

@@ -1,4 +1,3 @@
-# memdiff.py <a> <b>: compares two dumps of the guest's memory word by word, as floats where both look like one
 import sys, numpy as np
 a, b = (np.fromfile(f, dtype='<u4') for f in sys.argv[1:3]); n = min(len(a), len(b)); d = np.nonzero(a[:n] != b[:n])[0]
 print(len(d), 'words differ of', n)

@@ -1,4 +1,3 @@
-# peinfo.py files...: sections, packing hints and imports of 32-bit PE files. Reads only.
 import sys, struct, math, collections
 def cstr(d, o): return d[o:d.index(b'\0', o)].decode('latin1')
 for path in sys.argv[1:]:

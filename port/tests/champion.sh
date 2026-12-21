@@ -1,8 +1,6 @@
 #!/bin/zsh
-# champion.sh <tag> [seconds]: every race of the championship for a while (8 s) with six cars, five in each copy of the emulator, one after the other without leaving the game.
-# Prints draws and main thread time per race; pictures in tmp/shots/<tag>_sheet.jpg
 cd "${0:A:h}/.."; T=$1; W=${2:-8}; export SETTINGS="ui_last_open_mission=9 ui_last_open_car=4" CFG="console_log=on timing_log=on $CFG" LINES_SHOWN=1
-some() { printf 'menu\nwait 300\npress cross\nwait 800\n'         # the page opens with the last race each time
+some() { printf 'menu\nwait 300\npress cross\nwait 800\n'
   for n in $@; do [ $n = 10 ] || { printf 'press left\n'; for i in $(seq $((10 - n))); do printf 'press cross\nwait 200\n'; done; printf 'press down\n'; }
     printf "log RACE $n\npress cross\nrace\nwait 3000\nautopilot\nwait $((W * 500 - 500))\nshot r${n}a\nwait $((W * 500 - 500))\nshot r${n}b\npress start\nwait 400\npress left\npress cross\nmenu\nwait 500\n"; done; echo end; }
 (some 10 9 8 7 6 | ./play.sh ${T}a $((W * 5 + 60)) > tmp/${T}a.out 2>&1) & (some 5 4 3 2 1 | EMU=emu2 ./play.sh ${T}b $((W * 5 + 60)) > tmp/${T}b.out 2>&1) & wait

@@ -1,13 +1,10 @@
-# livearea.py <game.pak> <out folder>: the bubble icon and the LiveArea pictures, made only of the game's own menu picture
-# (textures/lang_independent_gui/back_main.jpg). They are for the owner's own installation and not part of the port, whose own
-# drawings are in port/assets. The Vita only accepts PNG files with a palette, in these sizes.
 import io, os, sys, zipfile
 from PIL import Image
 PAK, OUT = sys.argv[1:3]
 menu = Image.open(io.BytesIO(zipfile.ZipFile(PAK).read('textures/lang_independent_gui/back_main.jpg'))).convert('RGB')
 
 
-def part(x, y, w, h, size):                     # of the picture as the game shows it, 1024x768
+def part(x, y, w, h, size):
     return menu.resize((1024, 768), Image.LANCZOS).crop((x, y, x + w, y + h)).resize(size, Image.LANCZOS)
 
 

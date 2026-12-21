@@ -1,5 +1,4 @@
 #!/bin/zsh
-# same.sh <tag> [races ...]: pictures of the grid of some races, drawn by the native functions and by the translated ones (translated=1), and how much they differ
 cd "${0:A:h}/.."; T=$1; shift; R=(${@:-10 9 8 7 6}); export SETTINGS="ui_last_open_mission=9 ui_last_open_car=4"; C="timing_log=on sound=off $CFG"
 { printf 'menu\nwait 300\npress cross\nwait 800\n'
   for n in $R; do [ $n = 10 ] || { printf 'press left\n'; for i in $(seq $((10 - n))); do printf 'press cross\nwait 200\n'; done; printf 'press down\n'; }

@@ -1,4 +1,3 @@
-"""Writes the decompiled renderer again with the names of the OpenGL pointers and wide strings filled in."""
 import re, sys
 s = open('analysis/decomp/renderer.c').read()
 names = {}

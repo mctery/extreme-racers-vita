@@ -2,16 +2,33 @@
 
 The game's five program files are translated function by function from x86 to C++ (`port/generate_er.py`, with the recompiler of UG1VITA in `port/recompiler/`). That gives 2,625 functions in `port/generated/`, compiled for the Vita's ARM processor. The translated code runs on a runtime that answers the game's Windows calls (`port/src/lib/`, from UG1VITA, with additions) and on a layer for the Vita's hardware (`port/src/platform/`: GPU, threads, cores, log, settings). What is particular to this game is in `port/src/port/`.
 
+The source has no comments: these documents explain it.
+
 56 of the game's functions also have a native version, written in C++ for speed or to change what they do. They are listed under `NATIVE` in `generate_er.py`. The translated versions stay in the program: `translated=on` in `er.cfg` uses them, to compare.
 
 ## What differs from the original
 
-- The Vita's buttons and the touch screen replace keyboard and mouse ([controls](../README.md#controls)). There is no mouse pointer; the stick and the D-pad go from button to button.
+- The Vita's buttons and the touch screen replace keyboard and mouse ([controls](#controls)). There is no mouse pointer; the stick and the D-pad go from button to button.
 - The menus have no Quit button: it did nothing on the Vita. The options page has no graphics settings: resolution 960x544, 32 bits, shadows, textures at full size, filtering and car reflections are fixed.
 - Nothing is stretched on the 16:9 display. The menus stay 4:3 in the middle, and their backgrounds go on to the ends of the display, darker towards the ends. The instruments of a race keep their proportions and stay at their side. The race shows as much in height as the original at 4:3 (60 degrees) and more at the sides (91 degrees instead of 80).
 - The logo of GameTop stays for 2 seconds instead of 5, and any button skips it.
 - The game saves only when it is left with Quit. The port saves before and after each race and after the options page.
 - Fog is left out. The game uses it only on cars, from 0 to 800 metres, where it does not show.
+
+## Controls
+
+| Vita | In a race | In menus |
+|---|---|---|
+| Left stick | Steer | To the next button |
+| D-pad | Steer, accelerate, brake | To the next button |
+| Cross, R | Accelerate | Press (Cross) |
+| Square, L | Brake, reverse | |
+| Circle | Nitro | Back |
+| Triangle | Camera | |
+| Start | Pause | |
+| Touch | | Press a button |
+
+The options page lists these buttons in place of the graphics settings.
 
 ## Source files
 

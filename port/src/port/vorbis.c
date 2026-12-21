@@ -1,5 +1,3 @@
-// stb_vorbis (public domain, from the libopenmpt package) with the functions that decode a whole file from memory. libopenmpt
-// brings its own copy without them, so the names shared with it are changed here.
 #define STB_VORBIS_NO_STDIO
 #define STB_VORBIS_NO_PUSHDATA_API
 #define stb_vorbis_close er_vorbis_close

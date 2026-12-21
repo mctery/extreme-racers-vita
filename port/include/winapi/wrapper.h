@@ -3,7 +3,6 @@
 
 #include <lib/winapp.h>
 
-
 namespace win32
 {
 
@@ -15,7 +14,6 @@ struct Unpacker
 
 template< typename T, T t >
 struct Wrapper;
-
 
 template< typename ...Us>
 struct Length;
@@ -108,7 +106,6 @@ struct Packer<void, void, F, f, I>
     };
 };
 
-
 template< typename R, typename ...T, R (*F)(WinApplication*, x86::CPU&, T...) >
 struct Wrapper<R (*)(WinApplication*, x86::CPU&, T...), F>
     :   public Packer<R, void, R (*)(WinApplication*, x86::CPU&, T...), F, 0, T...>::template Pack<>
@@ -126,7 +123,6 @@ struct Wrapper<R (Owner::*)(WinApplication*, x86::CPU&, T...) const, F>
     :   public Packer<R, const Owner, R (Owner::*)(WinApplication*, x86::CPU&, T...), F, 0, T...>::template Pack<>
 {
 };
-
 
 template< >
 struct Unpacker<x86::reg8>

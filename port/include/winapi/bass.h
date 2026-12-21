@@ -1,6 +1,5 @@
 #ifndef WINAPI_BASS_H_
 #define WINAPI_BASS_H_
-// BASS 2.3 as game.exe uses it (src/port/bass.cpp).
 #include <winapi/types.h>
 #include <x86.h>
 #define ER_ARGS WinApplication* app, x86::CPU& cpu

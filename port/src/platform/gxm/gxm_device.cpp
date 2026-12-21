@@ -17,7 +17,6 @@
 #include <string>
 #include <vector>
 
-// Embedded shader binaries (generated from shaders/*.cg, cmake/shaders.cmake).
 extern "C" {
 extern const unsigned char shader_blit_v[];
 extern const unsigned char shader_blit_f[];
@@ -47,22 +46,22 @@ namespace
 
 const uint32_t DisplayBuffers       = 3;
 const uint32_t DisplayStride        = DisplayWidth;
-const uint32_t WindowStride         = MaxWindowWidth;      // pixels per row of the front image
+const uint32_t WindowStride         = MaxWindowWidth;
 const uint32_t PatcherBufferSize    = 64 * 1024;
 const uint32_t PatcherUsseSize      = 256 * 1024;
-const uint32_t QuadRingVertices     = 4096;                 // present quads, reused in a ring
+const uint32_t QuadRingVertices     = 4096;
 const uint32_t LayerBuffers         = 2;
-const uint32_t DialogRefreshMs      = 50;   // longest wait for a game frame while a system dialog is up
-const uint32_t GpuDoneGapUs         = 1000; // display callback started this long after the previous one returned
+const uint32_t DialogRefreshMs      = 50;
+const uint32_t GpuDoneGapUs         = 1000;
 const SceUID   InvalidUid           = -1;
 
 struct DisplayData
 {
     void*       address;
     uint32_t    vblanks;
-    uint32_t    frameIndex;     // game image shown by this display buffer; 0: a repeat
-    uint32_t    endSceneTime;   // perf::now() after the image's sceGxmEndScene
-    uint32_t    inputTime;      // perf::now() when the input was read that the image answers; 0: none
+    uint32_t    frameIndex;
+    uint32_t    endSceneTime;
+    uint32_t    inputTime;
 };
 
 struct QuadVertex
@@ -145,8 +144,6 @@ void gpuUsseFree(SceUID uid, bool vertex)
 void* patcherHostAlloc(void*, SceSize size)   { return malloc(size); }
 void  patcherHostFree(void*, void* mem)       { free(mem); }
 
-// Display queue thread only: the last two callbacks' end times, the last start, and whether that start was
-// the GPU's completion time of its frame.
 uint32_t s_lastCallbackStart = 0;
 uint32_t s_lastCallbackEnd = 0;
 uint32_t s_secondLastCallbackEnd = 0;
@@ -157,7 +154,6 @@ uint32_t later(uint32_t a, uint32_t b)
     return int32_t(a - b) > 0 ? a : b;
 }
 
-// Input to picture, in microseconds: sum and number of pictures, the longest.
 std::atomic<uint32_t> s_inputDelaySum{0}, s_inputDelayCount{0}, s_inputDelayLongest{0};
 
 void displayCallback(const void* data)
@@ -166,8 +162,6 @@ void displayCallback(const void* data)
     const bool perfOn = perf::enabled();
     const bool timed = display->frameIndex && perfOn;
     const uint32_t start = perfOn ? perf::now() : 0;
-    // The callback runs once the frame is rendered and the previous callback returned. Starting clearly after
-    // that return, it starts at the GPU's completion of the frame.
     const bool startIsGpuDone = perfOn && int32_t(start - s_lastCallbackEnd) > int32_t(GpuDoneGapUs);
     if (timed)
     {
@@ -220,7 +214,6 @@ unsigned int resourceIndex(const SceGxmProgram* program, const char* name)
 
 struct Device::Impl
 {
-    // Core
     SceGxmContext*          context = nullptr;
     void*                   hostMem = nullptr;
     SceUID                  vdmRingUid = InvalidUid;
@@ -229,7 +222,6 @@ struct Device::Impl
     SceUID                  fragmentUsseRingUid = InvalidUid;
     SceGxmRenderTarget*     displayTarget = nullptr;
 
-    // Display
     void*                   displayData[DisplayBuffers] = {};
     SceUID                  displayUid[DisplayBuffers] = { InvalidUid, InvalidUid, InvalidUid };
     SceGxmColorSurface      displaySurface[DisplayBuffers];
@@ -237,18 +229,16 @@ struct Device::Impl
     uint32_t                backBuffer = 0;
     uint32_t                frontBuffer = DisplayBuffers - 1;
 
-    // Front image: master copy (host, guarded by layerLock) and GPU copies (render thread)
     LwMutex                 layerLock{"gxm_layer"};
-    std::vector<uint16_t>   layerMaster;                    // WindowStride x MaxWindowHeight
+    std::vector<uint16_t>   layerMaster;
     uint32_t                layerWidth = 0, layerHeight = 0;
-    Rect                    layerStale[LayerBuffers] = {};  // master pixels not yet copied into each GPU copy
+    Rect                    layerStale[LayerBuffers] = {};
     void*                   layerData[LayerBuffers] = {};
     SceUID                  layerUid[LayerBuffers] = { InvalidUid, InvalidUid };
     SceGxmNotification      layerDone[LayerBuffers] = {};
     bool                    layerUsed[LayerBuffers] = {};
     uint32_t                layerNext = 0;
 
-    // Shader patcher and programs
     SceGxmShaderPatcher*    patcher = nullptr;
     SceUID                  patcherBufferUid = InvalidUid;
     SceUID                  patcherVertexUsseUid = InvalidUid;
@@ -262,40 +252,36 @@ struct Device::Impl
     const SceGxmProgramParameter* clearColorParam = nullptr;
     unsigned int            blitTextureUnit = 0;
 
-    // Static geometry
-    uint16_t*               indices = nullptr;              // 0, 1, 2, 3
+    uint16_t*               indices = nullptr;
     SceUID                  indicesUid = InvalidUid;
     QuadVertex*             quadRing = nullptr;
     SceUID                  quadRingUid = InvalidUid;
     uint32_t                quadNext = 0;
 
-    // The present waiting for the render thread; writeFront grows its area until it is taken.
     struct Present
     {
-        uint32_t    width, height;  // window size of the image
-        Rect        area;           // valid area of the image
+        uint32_t    width, height;
+        Rect        area;
     };
     Mutex                   jobLock{"gxm_jobs", false};
     CondVar                 jobReady{"gxm_ready", jobLock};
     bool                    pending = false;
     Present                 pendingPresent = {};
-    Rect                    layerValid = {};            // valid area of the front image of the current window
-    std::atomic<uint32_t>   gammaBits{0x3f800000};      // float
+    Rect                    layerValid = {};
+    std::atomic<uint32_t>   gammaBits{0x3f800000};
 
-    // Direct3D frames: recorded on the game thread, queued (at most one per slot) for the render thread.
     FrameRenderer           frames;
     render::Frame*          frameJobs[FrameRenderer::Slots] = {};
     uint32_t                frameJobFirst = 0, frameJobCount = 0;
-    bool                    frameShown = false;         // the display shows a Direct3D frame, not the layer
+    bool                    frameShown = false;
 
-    // Render thread
     Thread*                 thread = nullptr;
     volatile bool           running = false;
     uint32_t                endSceneTime = 0;
-    uint32_t                presentIndex = 0;           // game presents shown so far
-    uint32_t                queueUs = 0;                // render thread: display queue wait of the current present
-    std::string             programList;                // usePrograms path
-    Present                 shown = {};                 // image last presented
+    uint32_t                presentIndex = 0;
+    uint32_t                queueUs = 0;
+    std::string             programList;
+    Present                 shown = {};
 
     bool initCore();
     bool initSurfaces();
@@ -312,8 +298,6 @@ struct Device::Impl
                   bool textured);
     void queueDisplay(uint32_t vblanks, uint32_t frameIndex, uint32_t inputTime = 0);
 };
-
-// ---- Initialisation ------------------------------------------------------------------------------------------------
 
 bool Device::Impl::initCore()
 {
@@ -401,7 +385,6 @@ bool Device::Impl::initSurfaces()
         }
     }
 
-    // Front image: 565, read by the present pass.
     layerMaster.assign(WindowStride * MaxWindowHeight, 0);
     for (uint32_t i = 0; i < LayerBuffers; ++i)
     {
@@ -454,7 +437,6 @@ bool Device::Impl::initPrograms()
     const SceGxmProgram* clearVProgram = registerProgram(shader_clear_v, &clearVId, "clear_v");
     const SceGxmProgram* clearFProgram = registerProgram(shader_clear_f, &clearFId, "clear_f");
 
-    // Vertex layout mirrors QuadVertex.
     SceGxmVertexAttribute quadAttributes[2];
     quadAttributes[0] = { 0, 0, SCE_GXM_ATTRIBUTE_FORMAT_F32, 2, uint16_t(resourceIndex(blitVProgram, "aPosition")) };
     quadAttributes[1] = { 0, 8, SCE_GXM_ATTRIBUTE_FORMAT_F32, 2, uint16_t(resourceIndex(blitVProgram, "aTexCoord")) };
@@ -507,7 +489,6 @@ bool Device::Impl::initBuffers()
     quadRing = static_cast<QuadVertex*>(gpuAlloc(SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_NC_RW, sizeof(QuadVertex) * QuadRingVertices, 4,
                                                  SCE_GXM_MEMORY_ATTRIB_READ, &quadRingUid));
 
-    // Notification words: one per GPU copy of the front image. Values start at 1, so zero never matches.
     volatile unsigned int* notifications = sceGxmGetNotificationRegion();
     for (uint32_t i = 0; i < LayerBuffers; ++i)
     {
@@ -517,8 +498,6 @@ bool Device::Impl::initBuffers()
     }
     return true;
 }
-
-// ---- Render thread -------------------------------------------------------------------------------------------------
 
 int Device::Impl::threadEntry(void* self)
 {
@@ -541,7 +520,6 @@ void Device::Impl::run()
             {
                 if (ime::pending() && !frameShown)
                 {
-                    // A system dialog needs frames even while the game presents none.
                     if (!jobReady.waitFor(DialogRefreshMs) && !pending)
                         break;
                 }
@@ -554,7 +532,6 @@ void Device::Impl::run()
                 break;
             if (frameJobCount)
             {
-                // Direct3D frames first, in order; a layer present waits for them.
                 frame = frameJobs[frameJobFirst];
                 frameJobFirst = (frameJobFirst + 1) % FrameRenderer::Slots;
                 --frameJobCount;
@@ -584,7 +561,6 @@ void Device::Impl::run()
         uint32_t calls = 0, triangles = 0;
         if (frame && timed && perf::enabled())
         {
-            // Counted before the frame is drawn: its slot may be reused once the GPU is done.
             calls = frame->drawCount;
             for (uint32_t i = 0; i < frame->drawCount; ++i)
             {
@@ -609,7 +585,6 @@ void Device::Impl::run()
     }
 }
 
-// Next 4 vertices of the quad ring for a display rectangle.
 static void quad(QuadVertex* v, const Rect& r, float u0, float v0, float u1, float v1)
 {
     const float x0 = float(r.x0) * 2.0f / DisplayWidth - 1.0f;
@@ -636,7 +611,6 @@ void Device::Impl::drawQuad(const Rect& display, float u0, float v0, float u1, f
     sceGxmDraw(context, SCE_GXM_PRIMITIVE_TRIANGLE_STRIP, SCE_GXM_INDEX_FORMAT_U16, indices, 4);
 }
 
-// Copies the stale part of the master image into the next GPU copy; returns its index.
 int Device::Impl::updateLayer(uint32_t width, uint32_t height)
 {
     const int index = int(layerNext);
@@ -657,7 +631,6 @@ int Device::Impl::updateLayer(uint32_t width, uint32_t height)
     return index;
 }
 
-// Shows the valid area of the front image in its window rectangle, through the gamma table; the rest is black.
 void Device::Impl::present(const Present& image, uint32_t frameIndex)
 {
     frameShown = false;
@@ -709,7 +682,6 @@ void Device::Impl::present(const Present& image, uint32_t frameIndex)
             sceGxmReserveFragmentDefaultUniformBuffer(context, &uniforms);
             sceGxmSetUniformDataF(uniforms, blitGammaParam, 0, 1, &invGamma);
         }
-        // Scaled windows are filtered; a window shown 1:1 (960x544) is copied texel for texel.
         const SceGxmTextureFilter filter = (box.x1 - box.x0 == int(image.width) && box.y1 - box.y0 == int(image.height))
                                          ? SCE_GXM_TEXTURE_FILTER_POINT : SCE_GXM_TEXTURE_FILTER_LINEAR;
         SceGxmTexture texture;
@@ -737,7 +709,6 @@ void Device::Impl::present(const Present& image, uint32_t frameIndex)
         endSceneTime = perf::now();
     shown = image;
 
-    // A running system dialog is drawn over the finished image.
     if (ime::prepareFrame())
         ime::drawFrame(displayData[backBuffer], DisplayWidth, DisplayHeight, DisplayStride, displaySync[backBuffer]);
     queueDisplay(1, frameIndex);
@@ -756,7 +727,6 @@ void Device::Impl::blitPrograms()
     sceGxmSetUniformDataF(uniforms, blitGammaParam, 0, 1, &invGamma);
 }
 
-// A frame with a scene that clears or tests depth (3D).
 static bool usesDepth(const render::Frame& frame)
 {
     for (uint32_t i = 0; i < frame.sceneCount; ++i)
@@ -773,18 +743,12 @@ static bool usesDepth(const render::Frame& frame)
     return false;
 }
 
-// A Direct3D frame: its scenes, then (for a back buffer drawn offscreen, or when nothing drew the back buffer) a scene
-// that shows the offscreen back buffer in its window rectangle or black.
 void Device::Impl::presentFrame(const render::Frame& frame, uint32_t frameIndex)
 {
     frameShown = true;
     const uint32_t inputTime = frame.inputUs;
-    // A stretched back buffer without gamma can be drawn to the display directly.
     const Rect box = Device::windowRect(frame.width, frame.height);
     const bool stretched = box.x0 == 0 && box.y0 == 0 && box.x1 == DisplayWidth && box.y1 == DisplayHeight;
-    // A frame at the display's size, or a stretched one without depth, is drawn into the display buffer, which keeps
-    // what an earlier frame left. The game's frames without depth (movies, loading and other 2D-only screens) cover
-    // the 4:3 part only: the display buffer is cleared black first.
     if (((frame.width == DisplayWidth && frame.height == DisplayHeight) || stretched) && !usesDepth(frame))
     {
         sceGxmBeginScene(context, 0, displayTarget, nullptr, nullptr, displaySync[backBuffer], &displaySurface[backBuffer],
@@ -805,7 +769,6 @@ void Device::Impl::presentFrame(const render::Frame& frame, uint32_t frameIndex)
         drawQuad(Rect{ 0, 0, DisplayWidth, DisplayHeight }, 0, 0, 0, 0, nullptr, false);
         sceGxmEndScene(context, nullptr, nullptr);
     }
-    // The frame is not read after drawFrame: its last scene may let the game thread reuse it.
     const FrameRenderer::Shown drawn =
         frames.drawFrame(frame, &displaySurface[backBuffer], displaySync[backBuffer], stretched && gammaBits.load() == 0x3f800000);
     if (drawn.presentScene)
@@ -825,7 +788,6 @@ void Device::Impl::presentFrame(const render::Frame& frame, uint32_t frameIndex)
         void* uniforms = nullptr;
         sceGxmReserveFragmentDefaultUniformBuffer(context, &uniforms);
         sceGxmSetUniformDataF(uniforms, clearColorParam, 0, 4, black);
-        // An offscreen back buffer stretched over the display covers it: no black first.
         if (!drawn.offscreen || !stretched)
             drawQuad(Rect{ 0, 0, DisplayWidth, DisplayHeight }, 0, 0, 0, 0, nullptr, false);
         if (drawn.offscreen)
@@ -868,8 +830,6 @@ void Device::Impl::queueDisplay(uint32_t vblanks, uint32_t frameIndex, uint32_t 
     frontBuffer = backBuffer;
     backBuffer = (backBuffer + 1) % DisplayBuffers;
 }
-
-// ---- Device --------------------------------------------------------------------------------------------------------
 
 Device& Device::get()
 {
@@ -980,7 +940,6 @@ void Device::writeFront(const uint16_t* pixels, uint32_t stride, uint32_t width,
         LwLockGuard guard(impl.layerLock);
         if (width != impl.layerWidth || height != impl.layerHeight)
         {
-            // A new window: the old pixels are gone.
             impl.layerWidth = width;
             impl.layerHeight = height;
             std::fill(impl.layerMaster.begin(), impl.layerMaster.end(), 0);
@@ -1024,8 +983,6 @@ Rect Device::windowRect(uint32_t width, uint32_t height)
     return Rect{ x, 0, x + w, DisplayHeight };
 }
 
-// ---- Direct3D frames -----------------------------------------------------------------------------------------------
-
 render::Frame* Device::beginFrame(uint32_t width, uint32_t height)
 {
     return m_impl->frames.beginFrame(width, height);
@@ -1036,7 +993,6 @@ void Device::submitFrame(render::Frame* frame, uint32_t vblanks)
     Impl& impl = *m_impl;
     impl.frames.submitted(frame, vblanks);
     LockGuard guard(impl.jobLock);
-    // beginFrame waited for the slot, so the queue has room.
     impl.frameJobs[(impl.frameJobFirst + impl.frameJobCount) % FrameRenderer::Slots] = frame;
     ++impl.frameJobCount;
     impl.jobReady.signal();

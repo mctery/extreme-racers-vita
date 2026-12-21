@@ -1,4 +1,3 @@
-"""One picture out of several: sheet.py <out.jpg> <pictures...>"""
 import sys
 from PIL import Image
 a = [Image.open(f).resize((800, 480)) for f in sys.argv[2:]]

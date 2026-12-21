@@ -1,6 +1,5 @@
 #ifndef WINAPI_EXTRA_H_
 #define WINAPI_EXTRA_H_
-// Windows functions beyond the UG1VITA runtime (src/port/winapi_extra.cpp, wave.cpp).
 #include <x86.h>
 #include <string>
 #include <vector>
@@ -80,7 +79,6 @@ HANDLE OpenEventA(SC_ARGS, DWORD, BOOL, LPCSTR);
 HANDLE OpenMutexA(SC_ARGS, DWORD, BOOL, LPCSTR);
 GuestPtr GlobalHandle(SC_ARGS, GuestPtr);
 SIZE_T GlobalSize(SC_ARGS, GuestPtr);
-// _lopen, _lclose, _lcreat, _lwrite and _llseek: the recompiler drops the underscore of import names.
 int lopen(SC_ARGS, LPCSTR name, int mode);
 int lclose(SC_ARGS, int file);
 int lcreat(SC_ARGS, LPCSTR name, int attributes);
@@ -121,23 +119,18 @@ BOOL GetUserNameA(SC_ARGS, LPSTR name, LPDWORD size);
 }
 namespace shell32 { HINSTANCE FindExecutableA(SC_ARGS, LPCSTR file, LPCSTR directory, LPSTR result); }
 
-// The disc in drive D: the user's own CD image (data track as ISO 9660). Absent: the drive does not exist.
 namespace disc
 {
-// Sectors of the image file, 75 per second of music.
 struct Track { bool audio; uint32_t start, length; };
-// The image in a folder: the first .cue with its .bin, or disc.iso (no music).
 bool insert(const char* folder, const char* cacheDirectory);
 bool present();
 const std::vector<Track>& tracks();
 const std::string& imagePath();
 const char* label();
 x86::reg32 serial();
-x86::reg32 sectors();       // size of the file system, in sectors of 2048 bytes
-// Host file with the contents of a path on the disc (copied out of the image at its first use), empty if missing.
+x86::reg32 sectors();
 std::string hostFile(const std::string& path);
 }
-// Extreme Racers: src/port/window_extra.cpp
 namespace user32
 {
 HWND CreateDialogParamA(SC_ARGS, HINSTANCE, x86::reg32 name, HWND, x86::reg32 procedure, LPARAM);
@@ -147,7 +140,7 @@ BOOL IsDialogMessageA(SC_ARGS, HWND, LPMSG);
 BOOL GetCursorPos(SC_ARGS, POINT* position);
 LONG ChangeDisplaySettingsA(SC_ARGS, GuestPtr mode, DWORD flags);
 BOOL EnumDisplaySettingsA(SC_ARGS, LPCSTR device, DWORD mode, GuestPtr out);
-void moveCursor(int x, int y);          // the mouse has moved by this
+void moveCursor(int x, int y);
 }
 namespace gdi32
 {

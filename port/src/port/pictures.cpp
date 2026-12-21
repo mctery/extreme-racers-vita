@@ -29,7 +29,7 @@ namespace
 
 struct Errors
 {
-    jpeg_error_mgr manager;             // first: the library knows only this part
+    jpeg_error_mgr manager;
     jmp_buf back;
 };
 
@@ -151,8 +151,6 @@ void halve(const uint32_t* from, uint32_t width, uint32_t height, uint32_t* to)
     }
 }
 
-// ---- Jobs ----------------------------------------------------------------------------------------------------------
-
 struct Job
 {
     enum State : uint8_t { Waiting, Working, Ready, Failed };
@@ -171,13 +169,12 @@ struct Shop
     pf::CondVar done{"pictures_done", lock};
     pf::Semaphore work{"pictures_work", 0};
     std::deque<Job*> waiting;
-    std::vector<pf::render::TextureStorage*> dropped;  // GPU memory of pictures nobody wanted any more
+    std::vector<pf::render::TextureStorage*> dropped;
     Counts counts = {};
     bool open = false;
 };
 Shop& shop() { static Shop s_shop; return s_shop; }
 
-// The levels into GPU memory, which the CPU writes slowly: better here than on the main thread. Without room they stay.
 void place(Picture& out)
 {
     namespace texture = pf::texture;
@@ -190,7 +187,7 @@ void place(Picture& out)
     for (uint32_t i = 0; i < out.count; ++i)
         gpu.writeTexture(out.storage, 0, i, out.levels[i].data.get(), texture::levelPitch(format, out.width, i));
     std::vector<pak::Bytes>().swap(out.levels);
-    __asm__ volatile("dsb" ::: "memory");          // written through before the GPU is told to read it
+    __asm__ volatile("dsb" ::: "memory");
 }
 
 bool make(const Request& r, Picture& out)
@@ -204,7 +201,6 @@ bool make(const Request& r, Picture& out)
     for (int i = 0; (i < r.halvings && (w > 16 || h > 16)) || w > r.largest || h > r.largest; ++i)
         smaller();
     out.width = w, out.height = h;
-    // Pictures of the menus and the display have no smaller copies; those stay as they are.
     out.compressed = r.copies && (w | h) > 1 && w >= 8 && h >= 8;
     for (;;)
     {
@@ -231,14 +227,14 @@ bool make(const Request& r, Picture& out)
     return true;
 }
 
-void work(Job* job)                     // with the lock held, which is given up meanwhile
+void work(Job* job)
 {
     Shop& s = shop();
     job->state = Job::Working;
     s.lock.unlock();
     const uint32_t started = pf::perf::now();
     const bool good = make(job->request, job->picture);
-    static const int s_delay = pf::Config::getInt("picture_delay", 0);     // for tests: as long as on the Vita
+    static const int s_delay = pf::Config::getInt("picture_delay", 0);
     if (s_delay > 0)
         sceKernelDelayThread(s_delay * 1000);
     const uint32_t took = pf::perf::now() - started;
@@ -263,7 +259,7 @@ int helper(void*)
         s.work.wait();
         pf::LockGuard guard(s.lock);
         if (s.waiting.empty())
-            continue;                   // somebody did it himself
+            continue;
         Job* job = s.waiting.front();
         s.waiting.pop_front();
         work(job);
@@ -290,7 +286,7 @@ Job* begin(const Request& request)
         s.open = true;
         for (int mask : { int(pf::Thread::Cpu1), int(pf::Thread::Cpu2), int(pf::Thread::Cpu3) })
             if (mask != pf::Thread::Cpu3 || pf::cores::hasCore3())
-                (new pf::Thread("pictures", &helper, nullptr, 120, 128 * 1024, mask))->start();     // below the picture and the sound, above the unpacking of music
+                (new pf::Thread("pictures", &helper, nullptr, 120, 128 * 1024, mask))->start();
     }
     s.waiting.push_back(job);
     s.work.post();
@@ -336,7 +332,7 @@ void drop(Job* job)
         if (job->state == Job::Waiting)
             s.waiting.erase(std::find(s.waiting.begin(), s.waiting.end(), job));
     }
-    if (job->picture.storage)                           // made, and not taken
+    if (job->picture.storage)
         pf::gxm::Device::get().release(job->picture.storage);
     delete job;
 }

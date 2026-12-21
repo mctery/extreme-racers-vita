@@ -1,5 +1,4 @@
 #!/bin/zsh
-# tracks.sh: a single race of 25 seconds on each of the four tracks after the first, with the game's own driver (1.5 minutes). Pictures in tmp/shots/tr_sheet.jpg
 cd "${0:A:h}/.."
 one() { printf "menu\nwait 300\npress down\npress cross\nwait 800\npress up\n"; for i in $(seq $1); do printf "press cross\nwait 500\n"; done; printf "press down\nshot m$1\npress cross\nrace\nwait 3000\nautopilot\nwait 6000\nshot a$1\nwait 8000\nshot b$1\nwait 8000\nshot c$1\nwait 3000\nend\n"; }
 export SETTINGS="ui_last_open_mission=9 ui_last_open_car=4" CFG='console_log=on timing_log=on' LINES_SHOWN=1

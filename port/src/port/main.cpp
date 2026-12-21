@@ -1,6 +1,3 @@
-// Extreme Racers for the PS Vita: starts the translated game.exe with the user's own game files, from the installer
-// (app0:ExtremeRacers/, when it was built with them) or from ux0:data/ExtremeRacers/, which comes first and also holds the
-// settings, the progress and the log.
 #include "guest_module.h"
 #include "opengl.h"
 #include "pak.h"
@@ -37,7 +34,7 @@ namespace ui { void registerModule(win32::WinApplication& app); }
 namespace pf { extern void (*g_showFatal)(const char* message); }
 namespace port { void notice(const std::string& title, const std::string& text); void showFatal(const char* message); }
 
-static const char s_version[] = "0.6";             // build.py reads it as well
+static const char s_version[] = "0.6";
 static const std::string s_data = "ux0:data/ExtremeRacers";
 static const std::string s_base = "app0:ExtremeRacers";
 
@@ -47,7 +44,6 @@ static bool exists(const std::string& path)
     return stat(path.c_str(), &status) == 0;
 }
 
-// A file of the game: the one in the data folder, else the one in the installer.
 static std::string gameFile(const std::string& name)
 {
     const std::string data = s_data + "/" + name, base = s_base + "/" + name;
@@ -86,7 +82,6 @@ int main(int, char**)
         pf::g_showFatal = nullptr;
         pf::fatal("the game files are missing or another version");
     }
-    // The renderer chooses its window from a table of 14 sizes (r_mode). All of them become the Vita's.
     const uint32_t screen[2] = { 960, 544 };
     for (uint32_t mode = 0; mode < 14; ++mode)
         drawing.patch(0x592030 + mode * 16, screen, sizeof(screen));

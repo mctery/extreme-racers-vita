@@ -1,16 +1,3 @@
-// The picture on the Vita's display, 960x544, and the graphics settings, which are fixed.
-//
-// The menus (uix86.dll) are made for 640x480. The game shows them as large as the height allows, in the middle, and fills the
-// rest with black. A picture over their whole width, the background of a page or the dark cover behind a message, now goes on
-// to the ends of the display with the colours of its left and right edges, darker towards the ends (beside).
-// The race display (cgamex86.dll) is made for 640x480 as well and was stretched to the width. Its instruments keep their
-// proportions now and stay at the side they belong to; the rest is in the middle, and pictures over the whole width go on to
-// the ends like those of the menus.
-// The game took the height of the view as a share of its width: 80 degrees across and 45 high on the Vita, so that everything
-// was 14% too high. The race is now shown as high as the original showed it at 4:3, 60 degrees, and as wide as the display:
-// 91 degrees.
-// The options page has no resolution, colour depth, shadows and detail any more. They are set to the best the game has after
-// its settings files have run, so the files cannot change them. The display's size does not depend on them (main.cpp).
 #include "native.h"
 #include "opengl.h"
 #include <lib/heap.h>
@@ -24,7 +11,6 @@ inline reg32 bits(float f) { reg32 b; memcpy(&b, &f, 4); return b; }
 inline float& number(reg32 address) { return *at<float>(address); }
 inline float realArgument(const x86::CPU& cpu, int n) { return real(argument(cpu, n)); }
 
-// A copy of a text in 16-bit characters in the game's memory, kept for good.
 reg32 guestText(const char* text)
 {
     const size_t length = strlen(text);
@@ -34,7 +20,6 @@ reg32 guestText(const char* text)
     return to;
 }
 
-// Is the fifth argument one of the two pictures whose numbers are at this address? These are the pointers, which are not shown.
 bool isPicture(const x86::CPU& cpu, reg32 pictures)
 {
     const reg32 picture = argument(cpu, 4);
@@ -44,7 +29,6 @@ bool isPicture(const x86::CPU& cpu, reg32 pictures)
 inline float radians(float degrees) { return degrees * 0.017453292f; }
 inline float degrees(float radians) { return radians * 57.29578f; }
 
-// The colour that the menus or the race display set last, for the pictures that follow: none is white.
 struct Colour
 {
     bool set = false;
@@ -57,14 +41,9 @@ struct Colour
     }
 };
 
-// Beside a picture over the whole width of the menus or of the race display. picture(x, y, width, height, s1, t1, s2, t2,
-// picture) draws a part of it on the display and colour(rgba or 0) sets the colour, the module's own calls of the engine.
-// From the left and right end of the 640 to the ends of the display, the texture's outermost colours are drawn, darker in steps
-// towards the ends. A plain colour, the module's white picture in a colour (the white page of the publisher's logo for
-// example), stays as it is. The backgrounds have a frame of one dark texel, which is left out (Frame, Outside: 1024 texels).
 const float Frame = 1.5f / 1024, Outside = 2.0f / 1024;
 
-struct Painter { Function picture, colour; Colour& now; reg32 white; };     // white: where the number of the white picture is
+struct Painter { Function picture, colour; Colour& now; reg32 white; };
 
 void beside(App* app, x86::CPU& cpu, const Painter& p, const float ends[2], float width, float top, float high, const float s[2],
             reg32 t1, reg32 t2, reg32 picture)
@@ -91,7 +70,7 @@ void beside(App* app, x86::CPU& cpu, const Painter& p, const float ends[2], floa
     }
     memcpy(shade, p.now.rgba, 16);
     if (!plain)
-        call(app, cpu, p.colour, { p.now.set ? s_shade : 0 });                 // as before
+        call(app, cpu, p.colour, { p.now.set ? s_shade : 0 });
 }
 
 }}
@@ -106,16 +85,14 @@ void sub_404128(App* app, x86::CPU& cpu);
 
 namespace native
 {
-// Runs default.cfg and autoexec.cfg, then fixes the graphics settings at what the options page called "Best Quality", with
-// shadows and 32 bits. The renderer reads them after this.
 void sub_40765b(App* app, x86::CPU& cpu)
 {
     sub_40765b_guest(app, cpu);
     static const reg32 s_settings = guestText("set r_colourbits 32\nset r_stencilbits 8\nset r_shadows 1\nset r_texturebits 32\n"
                                               "set r_picmip 0\nset r_ext_texture_filter_anisotropic 1\nset r_max_anisotrophy 4\n"
                                               "set r_arb_texture_env_dot3 1\n");
-    call(app, cpu, sub_404106, { 0, s_settings });     // to the end of the commands
-    call(app, cpu, sub_404128, {});                     // and run them
+    call(app, cpu, sub_404106, { 0, s_settings });
+    call(app, cpu, sub_404128, {});
 }
 }
 }
@@ -136,13 +113,12 @@ enum : reg32 { DisplayWidth = 0x6f3f80, ScaleX = 0x6f3f88, ScaleY = 0x6f3f8c, Le
 
 Colour s_colour;
 
-void sub_696f3b(App* app, x86::CPU& cpu)        // sets the colour: red, green, blue, alpha, or 0 for none
+void sub_696f3b(App* app, x86::CPU& cpu)
 {
     s_colour.remember(argument(cpu, 0));
     sub_696f3b_guest(app, cpu);
 }
 
-// A picture: x, y, width, height, picture. The pointer is not drawn.
 void sub_69292f(App* app, x86::CPU& cpu)
 {
     const float x = realArgument(cpu, 0), y = realArgument(cpu, 1), w = realArgument(cpu, 2), h = realArgument(cpu, 3);
@@ -162,8 +138,6 @@ void sub_69292f(App* app, x86::CPU& cpu)
     }
 }
 
-// The options page. The arrows of resolution, colour depth, shadows and detail are hidden and their texts left out: those are
-// the ones in the left column above the language. The buttons of the Vita take their place.
 const reg32 GraphicsArrows = 0x6eebf8, ButtonSize = 0xcc, Visible = 0x20;
 const float Column = 158, Language = 300;
 bool s_options;
@@ -185,7 +159,7 @@ void sub_696321(App* app, x86::CPU& cpu)
     const reg32 one = bits(1), size = bits(20);
     for (int i = 0; i < 4; ++i)
     {
-        call(app, cpu, sub_6929ca, { one, one, 0, one });                                          // yellow, as the names
+        call(app, cpu, sub_6929ca, { one, one, 0, one });
         call(app, cpu, sub_6928da_guest, { s_texts[2 * i], bits(Column), bits(s_lines[i].top), size });
         call(app, cpu, sub_6929ca, { one, one, one, one });
         call(app, cpu, sub_6928da_guest, { s_texts[2 * i + 1], bits(Column), bits(s_lines[i].top + 25), size });
@@ -194,7 +168,7 @@ void sub_696321(App* app, x86::CPU& cpu)
 
 inline bool graphicsText(const x86::CPU& cpu) { return s_options && realArgument(cpu, 1) == Column && realArgument(cpu, 2) < Language; }
 
-void sub_69285b(App* app, x86::CPU& cpu)        // a text of text/ui.int by its name: name, middle, top, size
+void sub_69285b(App* app, x86::CPU& cpu)
 {
     if (graphicsText(cpu))
         leave(cpu);
@@ -202,7 +176,7 @@ void sub_69285b(App* app, x86::CPU& cpu)        // a text of text/ui.int by its 
         sub_69285b_guest(app, cpu);
 }
 
-void sub_6928da(App* app, x86::CPU& cpu)        // a text: text, middle, top, size
+void sub_6928da(App* app, x86::CPU& cpu)
 {
     if (graphicsText(cpu))
         leave(cpu);
@@ -230,10 +204,8 @@ void sub_662eeb_guest(App* app, x86::CPU& cpu);
 namespace native
 {
 enum : reg32 { DisplayWidth = 0x67177c, DisplayHeight = 0x671780, ScaleX = 0x671784, ScaleY = 0x671788, Pointers = 0x671770, White = 0x68b590 };
-enum : reg32 { View = 0x689c7c, Across = 0x10, High = 0x14, Least = 0x66d0c4, Most = 0x66d1ec };      // the view of the race
+enum : reg32 { View = 0x689c7c, Across = 0x10, High = 0x14, Least = 0x66d0c4, Most = 0x66d1ec };
 
-// Where the race display's 640x480 lie on the display: the same scale both ways, and a side. Text sizes use ScaleX as well.
-// The time reaches 2 pixels beyond the right end of the 640, so what is at the right stays 6 pixels away from the end.
 enum Side { AtLeft, InMiddle, AtRight };
 Side s_side = InMiddle;
 const float RightMargin = 6;
@@ -248,7 +220,7 @@ inline float shift(float scale)
     return (float(word(DisplayWidth)) - 640 * scale) * 0.5f * float(s_side) - (s_side == AtRight ? RightMargin : 0.0f);
 }
 
-void sub_661e24(App*, x86::CPU& cpu)            // a point: where x and y are
+void sub_661e24(App*, x86::CPU& cpu)
 {
     const float s = scale();
     float &x = *pointer<float>(cpu, 0), &y = *pointer<float>(cpu, 1);
@@ -257,7 +229,7 @@ void sub_661e24(App*, x86::CPU& cpu)            // a point: where x and y are
     leave(cpu);
 }
 
-void sub_661e41(App*, x86::CPU& cpu)            // a rectangle: where x, y, width and height are
+void sub_661e41(App*, x86::CPU& cpu)
 {
     const float s = scale();
     float &x = *pointer<float>(cpu, 0), &y = *pointer<float>(cpu, 1), &w = *pointer<float>(cpu, 2), &h = *pointer<float>(cpu, 3);
@@ -268,13 +240,12 @@ void sub_661e41(App*, x86::CPU& cpu)            // a rectangle: where x, y, widt
 
 Colour s_colour;
 
-void sub_667178(App* app, x86::CPU& cpu)        // sets the colour: red, green, blue, alpha, or 0 for none
+void sub_667178(App* app, x86::CPU& cpu)
 {
     s_colour.remember(argument(cpu, 0));
     sub_667178_guest(app, cpu);
 }
 
-// A picture: x, y, width, height, texture coordinates s1 t1 s2 t2, picture. Over the whole width it goes on to the ends.
 void sub_661e7a(App* app, x86::CPU& cpu)
 {
     const float x = realArgument(cpu, 0), y = realArgument(cpu, 1), w = realArgument(cpu, 2), h = realArgument(cpu, 3);
@@ -293,7 +264,7 @@ void sub_661e7a(App* app, x86::CPU& cpu)
     leave(cpu);
 }
 
-void sub_661eda(App* app, x86::CPU& cpu)        // a whole picture: x, y, width, height, picture. The pointer is not drawn
+void sub_661eda(App* app, x86::CPU& cpu)
 {
     if (isPicture(cpu, Pointers))
         leave(cpu);
@@ -301,7 +272,6 @@ void sub_661eda(App* app, x86::CPU& cpu)        // a whole picture: x, y, width,
         sub_661eda_guest(app, cpu);
 }
 
-// The instruments, by the side they are at.
 inline void atSide(App* app, x86::CPU& cpu, Function draw, Side side)
 {
     const Side before = s_side;
@@ -309,17 +279,14 @@ inline void atSide(App* app, x86::CPU& cpu, Function draw, Side side)
     draw(app, cpu);
     s_side = before;
 }
-void sub_6637ed(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_6637ed_guest, AtLeft); }        // place
-void sub_663975(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_663975_guest, AtLeft); }        // map
-void sub_662eeb(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_662eeb_guest, AtLeft); }        // position, for testing
-void sub_662f5e(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_662f5e_guest, AtRight); }       // time
-void sub_663ec9(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_663ec9_guest, AtRight); }       // lap
-void sub_663a6e(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_663a6e_guest, AtRight); }       // speed and nitro
-void sub_66374a(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_66374a_guest, AtRight); }       // frames per second
+void sub_6637ed(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_6637ed_guest, AtLeft); }
+void sub_663975(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_663975_guest, AtLeft); }
+void sub_662eeb(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_662eeb_guest, AtLeft); }
+void sub_662f5e(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_662f5e_guest, AtRight); }
+void sub_663ec9(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_663ec9_guest, AtRight); }
+void sub_663a6e(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_663a6e_guest, AtRight); }
+void sub_66374a(App* app, x86::CPU& cpu) { atSide(app, cpu, sub_66374a_guest, AtRight); }
 
-// The angles of view of the race, from the one across that the game chose (80 degrees and more with nitro). The original made
-// the height of the view the same share of it as that of the display: 60 degrees at 4:3. That height stays, and the width
-// is the display's.
 float s_chosen;
 
 void sub_6658da(App*, x86::CPU& cpu)
@@ -335,8 +302,6 @@ void sub_6658da(App*, x86::CPU& cpu)
     leave(cpu);
 }
 
-// Draws a scene: its view. The window of the view backwards is not as wide as the display: it keeps the chosen angle across
-// and gets the height that its own shape gives. Its box goes to opengl.cpp, which makes the view end at its edges.
 void sub_667166(App* app, x86::CPU& cpu)
 {
     const reg32 view = argument(cpu, 0);

@@ -59,10 +59,8 @@ struct OSVERSIONINFOEXA
     BYTE  wReserved;
 };
 
-// Pseudo handles of the calling process and thread; they need no closing.
 static const HANDLE CurrentProcessHandle = 0xffffffff;
 static const HANDLE CurrentThreadHandle = 0xfffffffe;
-// The executable's module handle: its image base (Speed.exe has no relocations, so it always loads there).
 static const HMODULE ExecutableHandle = 0x400000;
 
 static const DWORD MEM_COMMIT = 0x1000;
@@ -70,7 +68,6 @@ static const DWORD MEM_RELEASE = 0x8000;
 static const DWORD HEAP_ZERO_MEMORY = 0x8;
 static const DWORD GMEM_ZEROINIT = 0x40;
 
-// Path of the executable and the drive type of each drive letter (set by the port before guest code runs).
 static std::string s_modulePath = "C:\\GAME.EXE";
 
 void setModulePath(const char* path)
@@ -78,13 +75,11 @@ void setModulePath(const char* path)
     s_modulePath = path;
 }
 
-// Field of the calling thread's block (TEB).
 static x86::reg32& threadField(WinApplication* app, const x86::CPU& cpu, x86::reg32 offset)
 {
     return *reinterpret_cast<x86::reg32*>(&app->getMemory<x86::reg8>(cpu.efs + offset));
 }
 
-// Copies text with its terminator if it fits in size characters; false (nothing copied) otherwise.
 static bool copyString(char* buffer, DWORD size, const char* text)
 {
     const size_t length = strlen(text);
@@ -94,8 +89,6 @@ static bool copyString(char* buffer, DWORD size, const char* text)
     return true;
 }
 
-// Win32 convention for returned paths: the length without the terminator when the text fits, else the size
-// needed with it (nothing copied).
 static DWORD returnPath(char* buffer, DWORD size, const std::string& path)
 {
     if (!copyString(buffer, size, path.c_str()))
@@ -103,7 +96,6 @@ static DWORD returnPath(char* buffer, DWORD size, const std::string& path)
     return DWORD(path.size());
 }
 
-// No serial ports: CreateFileA refuses COMn, so no handle is a communications device (ERROR_INVALID_HANDLE).
 static BOOL noCommDevice(WinApplication* app, x86::CPU& cpu, const char* api)
 {
     offline(app, cpu, api);
@@ -111,7 +103,6 @@ static BOOL noCommDevice(WinApplication* app, x86::CPU& cpu, const char* api)
     return 0;
 }
 
-// COM1..COM9 and LPT1..LPT9, with or without the \\.\ device prefix.
 static bool isPortName(const char* name)
 {
     if (strncmp(name, "\\\\.\\", 4) == 0)
@@ -171,7 +162,6 @@ BOOL CreateDirectoryA(WinApplication* app, x86::CPU& cpu,
     const std::string host = File::hostPath(lpPathName);
     if (mkdir(host.c_str(), 0777) != 0)
     {
-        // The game creates its save folder before every write: an existing folder is the usual answer.
         struct stat status;
         if (stat(host.c_str(), &status) == 0)
         {
@@ -199,7 +189,6 @@ HANDLE CreateEventA(WinApplication* app, x86::CPU& cpu,
     return handle;
 }
 
-// Names only identify the object to other processes; each call makes a new semaphore.
 HANDLE CreateSemaphoreA(WinApplication* app, x86::CPU& cpu,
                         LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG lInitialCount, LONG lMaximumCount,
                         LPCSTR lpName)
@@ -228,7 +217,6 @@ HANDLE CreateFileA(WinApplication* app, x86::CPU& cpu,
         setLastError(app, cpu, error::InvalidParameter);
         return HANDLE(-1);
     }
-    // Serial and parallel ports (the network library's serial play) do not exist.
     if (isPortName(lpFileName))
     {
         offline(app, cpu, "CreateFileA(COM port)");
@@ -244,7 +232,7 @@ HANDLE CreateFileA(WinApplication* app, x86::CPU& cpu,
     }
     const bool readOnlyDisc = errno == EROFS;
     delete file;
-    setLastError(app, cpu, readOnlyDisc ? 19 : error::FileNotFound);    // ERROR_WRITE_PROTECT
+    setLastError(app, cpu, readOnlyDisc ? 19 : error::FileNotFound);
     return HANDLE(-1);
 }
 
@@ -253,11 +241,10 @@ HANDLE CreateFileMappingA(WinApplication* app, x86::CPU& cpu,
                           DWORD flProtect, DWORD dwMaximumSizeHigh, DWORD dwMaximumSizeLow,
                           LPCSTR lpName)
 {
-    // Read-only mappings of a whole file (the EA file library's map flag); a view is a copy of the file.
     RC_USE(lpFileMappingAttributes);
     RC_USE(dwMaximumSizeHigh);
     RC_USE(dwMaximumSizeLow);
-    if ((flProtect & 0xff) != 0x02 || lpName)    // PAGE_READONLY, unnamed
+    if ((flProtect & 0xff) != 0x02 || lpName)
         unsupported(app, cpu, "CreateFileMappingA", "protection 0x%x, name %s", flProtect, lpName ? lpName : "none");
     const File* source = dynamic_cast<File*>(app->getResource(hFile));
     if (!source)
@@ -274,7 +261,6 @@ HANDLE CreateFileMappingA(WinApplication* app, x86::CPU& cpu,
     return app->allocateResource(file);
 }
 
-// A mutex handle is a waitable object owned by the guest thread that acquired it (Event of kind Mutex).
 HANDLE CreateMutexA(WinApplication* app, x86::CPU& cpu,
                     LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner, LPCSTR lpName)
 {
@@ -283,7 +269,6 @@ HANDLE CreateMutexA(WinApplication* app, x86::CPU& cpu,
     win32::Event* mutex = new win32::Event(win32::Event::Mutex, false);
     const HANDLE handle = app->allocateResource(mutex);
     mutex->registerHandle(handle);
-    // New, so this never blocks.
     if (bInitialOwner)
         win32::Event::wait(cpu, &handle, 1, false, 0, threadField(app, cpu, teb::ThreadId));
     return handle;
@@ -296,7 +281,6 @@ HANDLE CreateThread(WinApplication* app, x86::CPU& cpu,
     RC_USE(cpu);
     RC_USE(lpThreadAttributes);
     RC_ASSERT(dwStackSize <= 1024*1024);
-    // Starts at once unless CREATE_SUSPENDED (then ResumeThread starts it).
     win32::Thread* thread = new win32::Thread(app, lpStartAddress, lpParameter, dwCreationFlags);
     if (lpThreadId) *lpThreadId = thread->threadId();
     return app->allocateResource(thread);
@@ -335,7 +319,6 @@ BOOL DuplicateHandle(WinApplication* app, x86::CPU& cpu,
     RC_USE(dwOptions);
     if (!lpTargetHandle)
         return 0;
-    // Only thread handles are duplicated; a handle of the current thread carries no state.
     if (hSourceHandle == CurrentThreadHandle)
     {
         *lpTargetHandle = app->allocateResource(new win32::Thread());
@@ -354,7 +337,6 @@ BOOL DuplicateHandle(WinApplication* app, x86::CPU& cpu,
 void EnterCriticalSection(WinApplication* app, x86::CPU& cpu,
                           LPCRITICAL_SECTION lpCriticalSection)
 {
-    // Blocks only with the execution lock released: the owner may need that lock to leave the section.
     pf::perf::count(pf::perf::CountCritSec);
     if (!(*lpCriticalSection)->tryLock())
     {
@@ -383,7 +365,6 @@ void ExitProcess(WinApplication* app, x86::CPU& cpu,
     cpu.terminate = true;
 }
 
-// Ends the calling guest thread: its code stops at the next check of cpu.terminate.
 void ExitThread(WinApplication* app, x86::CPU& cpu,
                 DWORD dwExitCode)
 {
@@ -423,7 +404,6 @@ BOOL FindNextFileA(WinApplication* app, x86::CPU& cpu,
     return enumerator && enumerator->findNext(lpFindFileData);
 }
 
-// Writes go straight to the file system.
 BOOL FlushFileBuffers(WinApplication* app, x86::CPU& cpu,
                       HANDLE hFile)
 {
@@ -440,7 +420,6 @@ BOOL FreeEnvironmentStringsA(WinApplication* app, x86::CPU& cpu,
     return 1;
 }
 
-// The port's libraries stay loaded (they are imports of the executable): a valid handle is released at once.
 BOOL FreeLibrary(WinApplication* app, x86::CPU& cpu,
                  HMODULE hLibModule)
 {
@@ -455,7 +434,6 @@ BOOL FreeLibrary(WinApplication* app, x86::CPU& cpu,
     return 0;
 }
 
-// Windows-1252.
 UINT GetACP(WinApplication* app, x86::CPU& cpu)
 {
     RC_USE(app);
@@ -567,7 +545,6 @@ BOOL GetDiskFreeSpaceA(WinApplication* app, x86::CPU& cpu,
                        LPCSTR lpRootPathName, LPDWORD lpSectorsPerCluster, LPDWORD lpBytesPerSector,
                        LPDWORD lpNumberOfFreeClusters, LPDWORD lpTotalNumberOfClusters)
 {
-    // A CD: the size its volume descriptor states, in clusters of one sector, all of them in use.
     const UINT type = lpRootPathName ? GetDriveTypeA(app, cpu, lpRootPathName) : 3;
     if (type == 5)
     {
@@ -577,7 +554,6 @@ BOOL GetDiskFreeSpaceA(WinApplication* app, x86::CPU& cpu,
         if (lpTotalNumberOfClusters) *lpTotalNumberOfClusters = disc::sectors();
         return 1;
     }
-    // The memory card holding the data folder, in 32 KB clusters (counts saturate at 4 G clusters).
     if (type != 3)
     {
         setLastError(app, cpu, error::PathNotFound);
@@ -598,18 +574,17 @@ BOOL GetDiskFreeSpaceA(WinApplication* app, x86::CPU& cpu,
     return 1;
 }
 
-// C: is a fixed disk (the data folder); no other drive exists. Without a root it is the current drive (C:).
 UINT GetDriveTypeA(WinApplication* app, x86::CPU& cpu,
                    LPCSTR lpRootPathName)
 {
     RC_USE(app);
     RC_USE(cpu);
     if (!lpRootPathName)
-        return 3;   // DRIVE_FIXED
+        return 3;
     const char letter = char(toupper(x86::reg8(lpRootPathName[0])));
     if (letter == 'D' && lpRootPathName[1] == ':' && disc::present())
-        return 5;   // DRIVE_CDROM
-    return letter == 'C' && lpRootPathName[1] == ':' ? 3 : 1;   // DRIVE_NO_ROOT_DIR
+        return 5;
+    return letter == 'C' && lpRootPathName[1] == ':' ? 3 : 1;
 }
 x86::reg32 GetEnvironmentStrings(WinApplication* app, x86::CPU& cpu)
 {
@@ -626,11 +601,9 @@ DWORD GetFileAttributesA(WinApplication* app, x86::CPU& cpu,
     WIN32_FIND_DATAA data;
     if (!lpFileName || !File::find(lpFileName, &data))
         return 0xffffffff;
-    // FILE_ATTRIBUTE_DIRECTORY or FILE_ATTRIBUTE_NORMAL.
     return data.dwFileAttributes & 0x10 ? 0x10 : 0x80;
 }
 
-// File times are not kept: every time reads as zero.
 BOOL GetFileTime(WinApplication* app, x86::CPU& cpu,
                  HANDLE hFile, LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime)
 {
@@ -673,7 +646,6 @@ DWORD GetFullPathNameA(WinApplication* app, x86::CPU& cpu,
     if (!lpFileName)
         return 0;
     const x86::reg32 lpBufferAddress = app->getMemory<x86::reg32>(cpu.esp + 12);
-    // Absolute names pass through; relative names are rooted in the guest current directory.
     std::string path;
     if (strlen(lpFileName) >= 2 && lpFileName[1] == ':')
     {
@@ -707,13 +679,12 @@ void GetLocalTime(WinApplication* app, x86::CPU& cpu,
     win32::getSystemTime(lpSystemTime);
 }
 
-// One drive, C: (the data folder). There is no CD drive.
 DWORD GetLogicalDriveStringsA(WinApplication* app, x86::CPU& cpu,
                               DWORD nBufferLength, LPSTR lpBuffer)
 {
     RC_USE(app);
     RC_USE(cpu);
-    static const char fixedOnly[] = "C:\\\0";     // and the final terminator
+    static const char fixedOnly[] = "C:\\\0";
     static const char withDisc[] = "C:\\\0D:\\\0";
     const char* drives = disc::present() ? withDisc : fixedOnly;
     const DWORD size = disc::present() ? sizeof(withDisc) : sizeof(fixedOnly);
@@ -727,20 +698,18 @@ DWORD GetLogicalDrives(WinApplication* app, x86::CPU& cpu)
 {
     RC_USE(app);
     RC_USE(cpu);
-    return disc::present() ? 0xc : 0x4;     // C:, D:
+    return disc::present() ? 0xc : 0x4;
 }
 
 DWORD GetModuleFileNameA(WinApplication* app, x86::CPU& cpu,
                          HMODULE hModule, LPSTR lpFilename, DWORD nSize)
 {
-    // Only the executable (handle 0 or its image base) has a file name.
     if ((hModule != 0 && hModule != ExecutableHandle) || !lpFilename || nSize == 0)
     {
         setLastError(app, cpu, hModule != 0 && hModule != ExecutableHandle ? error::InvalidHandle
                                                                            : error::InsufficientBuffer);
         return 0;
     }
-    // A buffer too small gets nSize - 1 characters and the terminator, and the result is nSize.
     const DWORD length = DWORD(std::min<size_t>(s_modulePath.size(), nSize - 1));
     memcpy(lpFilename, s_modulePath.c_str(), length);
     lpFilename[length] = 0;
@@ -758,13 +727,6 @@ DWORD GetModuleFileNameW(WinApplication* app, x86::CPU& cpu,
     return 0;
 }
 
-// ---- Modules --------------------------------------------------------------------------------------------------
-
-// The libraries the game resolves at run time. They are imported by Speed.exe,
-// so they count as loaded for GetModuleHandleA. Names not listed resolve to NULL, which every caller checks:
-// d3d9 Direct3DShaderValidatorCreate9 and DebugSetMute, kernel32 GetDiskFreeSpaceExA (only the unused EA file
-// cache calls it), user32 GetProcessWindowStation / GetUserObjectInformationA (the CRT then skips its
-// interactive-station test). d3d9d.dll and mscoree.dll are not present.
 static Library s_kernel32Library("kernel32.dll");
 static Library s_user32Library("user32.dll");
 
@@ -789,7 +751,6 @@ void registerModules(WinApplication* app)
     s_user32Library.registerSymbols(app);
 }
 
-// One handle per library for the process's lifetime.
 static HMODULE moduleHandle(WinApplication* app, LPCSTR name)
 {
     Library* library = Library::findLibrary(name);
@@ -816,7 +777,7 @@ HMODULE GetModuleHandleA(WinApplication* app, x86::CPU& cpu,
         return ExecutableHandle;
     const HMODULE handle = moduleHandle(app, lpModuleName);
     if (!handle)
-        setLastError(app, cpu, 126);    // ERROR_MOD_NOT_FOUND
+        setLastError(app, cpu, 126);
     return handle;
 }
 
@@ -831,7 +792,6 @@ BOOL GetOverlappedResult(WinApplication* app, x86::CPU& cpu,
                          HANDLE hFile, LPOVERLAPPED lpOverlapped,
                          LPDWORD lpNumberOfBytesTransferred, BOOL bWait)
 {
-    // Only the serial code issues overlapped I/O, and it never gets a port; file I/O is synchronous.
     RC_USE(hFile);
     RC_USE(lpOverlapped);
     RC_USE(lpNumberOfBytesTransferred);
@@ -839,7 +799,6 @@ BOOL GetOverlappedResult(WinApplication* app, x86::CPU& cpu,
     return noCommDevice(app, cpu, "GetOverlappedResult");
 }
 
-// The executable exports nothing; ordinals are not resolved.
 FARPROC GetProcAddress(WinApplication* app, x86::CPU& cpu,
                        HMODULE hModule, LPCSTR lpProcName)
 {
@@ -866,8 +825,6 @@ FARPROC GetProcAddress(WinApplication* app, x86::CPU& cpu,
     return address;
 }
 
-// STD_INPUT_HANDLE (-10), STD_OUTPUT_HANDLE (-11), STD_ERROR_HANDLE (-12): the host's standard streams, one
-// handle each, made again only after the game closes it; SetStdHandle replaces them.
 static HANDLE s_stdHandles[3] = { 0, 0, 0 };
 static bool s_stdHandleSet[3] = { false, false, false };
 
@@ -888,7 +845,6 @@ HANDLE GetStdHandle(WinApplication* app, x86::CPU& cpu,
     return s_stdHandles[index];
 }
 
-// A single Pentium (PROCESSOR_INTEL_PENTIUM); the game derives its clock measurement from the type.
 void GetSystemInfo(WinApplication* app, x86::CPU& cpu,
                    LPSYSTEM_INFO lpSystemInfo)
 {
@@ -906,7 +862,6 @@ void GetSystemInfo(WinApplication* app, x86::CPU& cpu,
     lpSystemInfo->wProcessorLevel = 5;
     lpSystemInfo->wProcessorRevision = 0x0503;
 }
-// THREAD_PRIORITY_ERROR_RETURN (MAXLONG) for a handle that is not a thread.
 int GetThreadPriority(WinApplication* app, x86::CPU& cpu,
                       HANDLE hThread)
 {
@@ -925,7 +880,6 @@ DWORD GetTickCount(WinApplication* app, x86::CPU& cpu)
     return result;
 }
 
-// UTC without daylight saving: TIME_ZONE_ID_UNKNOWN.
 DWORD GetTimeZoneInformation(WinApplication* app, x86::CPU& cpu,
                              LPTIME_ZONE_INFORMATION lpTimeZoneInformation)
 {
@@ -973,7 +927,7 @@ BOOL GetVolumeInformationA(WinApplication* app, x86::CPU& cpu,
     const bool cd = lpRootPathName && toupper(x86::reg8(lpRootPathName[0])) == 'D';
     if (cd && !disc::present())
     {
-        setLastError(app, cpu, 21);     // ERROR_NOT_READY
+        setLastError(app, cpu, 21);
         return 0;
     }
     if (lpVolumeNameBuffer && !copyString(lpVolumeNameBuffer, nVolumeNameSize, cd ? disc::label() : "DISK"))
@@ -1026,8 +980,6 @@ void LeaveCriticalSection(WinApplication* app, x86::CPU& cpu,
 {
     RC_USE(app);
     RC_USE(cpu);
-    // Keeps the execution lock: a thread that was waiting for the section takes the lock at its owner's next
-    // release or preemption point.
     (*lpCriticalSection)->unlock();
 }
 
@@ -1043,13 +995,12 @@ HMODULE LoadLibraryA(WinApplication* app, x86::CPU& cpu,
     if (!handle)
     {
         pf::logInfo("LoadLibraryA: %s is not available (from 0x%08x)", lpLibFileName, callerAddress(app, cpu));
-        setLastError(app, cpu, 126);    // ERROR_MOD_NOT_FOUND
+        setLastError(app, cpu, 126);
         return 0;
     }
     Library* library = Library::findLibrary(lpLibFileName);
     if (const x86::reg32 entry = library->acquire())
     {
-        // DllMain(base, DLL_PROCESS_ATTACH, static load), stdcall.
         const x86::reg32 esp = cpu.esp;
         cpu.esp -= 16;
         app->getMemory<x86::reg32>(cpu.esp) = 0;
@@ -1071,7 +1022,6 @@ x86::reg32 MapViewOfFile(WinApplication* app, x86::CPU& cpu,
     File* file = dynamic_cast<File*>(app->getResource(hFileMappingObject));
     if (!file || dwFileOffsetHigh != 0)
         return 0;
-    // Size 0 maps from the offset to the end of the file.
     const x86::reg32 fileSize = file->size();
     if (dwNumberOfBytesToMap == 0)
         dwNumberOfBytesToMap = fileSize > dwFileOffsetLow ? fileSize - dwFileOffsetLow : 0;
@@ -1094,7 +1044,6 @@ x86::reg32 MapViewOfFile(WinApplication* app, x86::CPU& cpu,
     }
     if (loaded)
     {
-        // Past the end of the file the view reads as zeros.
         memset(data + bytesRead, 0, result->getBlockSize() - bytesRead);
     }
     app->lockContext(cpu);
@@ -1116,7 +1065,6 @@ BOOL MoveFileA(WinApplication* app, x86::CPU& cpu,
     const std::string from = File::hostPath(lpExistingFileName);
     const std::string to = File::hostPath(lpNewFileName);
     struct stat status;
-    // MoveFile fails when the target exists.
     port::preload::drop(from);
     port::preload::drop(to);
     if (stat(to.c_str(), &status) == 0 || rename(from.c_str(), to.c_str()) != 0)
@@ -1133,8 +1081,6 @@ int MultiByteToWideChar(WinApplication* app, x86::CPU& cpu,
     RC_USE(cpu);
     RC_USE(CodePage);
     RC_USE(dwFlags);
-    // Bytes map to the same code points. cbMultiByte -1 converts up to and with the terminator; cchWideChar 0 asks
-    // for the length; a buffer too small fails, but is filled all the same (Extreme Racers reads its settings that way).
     if (!lpMultiByteStr || cbMultiByte == 0 || cchWideChar < 0)
         return 0;
     const int length = cbMultiByte < 0 ? int(strlen(lpMultiByteStr)) + 1 : cbMultiByte;
@@ -1184,7 +1130,6 @@ BOOL PurgeComm(WinApplication* app, x86::CPU& cpu,
     return noCommDevice(app, cpu, "PurgeComm");
 }
 
-// There is no console: no input records are read.
 BOOL ReadConsoleInputA(WinApplication* app, x86::CPU& cpu,
                        HANDLE hConsoleInput, PINPUT_RECORD lpBuffer, DWORD nLength,
                        LPDWORD lpNumberOfEventsRead)
@@ -1202,7 +1147,6 @@ BOOL ReadFile(WinApplication* app, x86::CPU& cpu,
               HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead,
               LPDWORD lpNumberOfBytesRead, LPOVERLAPPED lpOverlapped)
 {
-    // Only the serial code passes an OVERLAPPED, and it never gets a port.
     if (lpOverlapped)
         unsupported(app, cpu, "ReadFile", "overlapped read of handle 0x%x", hFile);
     win32::File* f = dynamic_cast<win32::File*>(app->getResource(hFile));
@@ -1250,7 +1194,6 @@ BOOL ResetEvent(WinApplication* app, x86::CPU& cpu, HANDLE hEvent)
     return 1;
 }
 
-// Returns the previous suspend count; a count that drops to 0 starts a suspended thread or lets it go on.
 DWORD ResumeThread(WinApplication* app, x86::CPU& cpu,
                    HANDLE hThread)
 {
@@ -1261,27 +1204,23 @@ DWORD ResumeThread(WinApplication* app, x86::CPU& cpu,
     return DWORD(scheduler::resume(id ? id : thread->threadId()));
 }
 
-// Calls the handlers of the SEH chain above TargetFrame with EXCEPTION_UNWINDING, removing each, as Windows does;
-// returns to the caller (TargetIp is the address after the call in the CRT's use).
 void RtlUnwind(WinApplication* app, x86::CPU& cpu,
                PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue)
 {
     RC_USE(TargetIp);
     RC_USE(ExceptionRecord);
     const x86::reg32 target = TargetFrame ? x86::reg32(static_cast<x86::reg8*>(TargetFrame) - g_guestBase) : 0xffffffff;
-    // An exception record of its own, for the handlers to read.
     MemMap record(80);
     const x86::reg32 recordAddress = record.getBlockStart();
     memset(&app->getMemory<x86::reg8>(recordAddress), 0, 80);
-    app->getMemory<x86::reg32>(recordAddress + 0) = 0xc0000027;     // STATUS_UNWIND
-    app->getMemory<x86::reg32>(recordAddress + 4) = 2;              // EXCEPTION_UNWINDING
+    app->getMemory<x86::reg32>(recordAddress + 0) = 0xc0000027;
+    app->getMemory<x86::reg32>(recordAddress + 4) = 2;
     x86::reg32& head = threadField(app, cpu, teb::ExceptionList);
     const x86::CPU saved = cpu;
     while (head != 0xffffffff && head != target)
     {
         const x86::reg32 frame = head;
         const x86::reg32 handler = app->getMemory<x86::reg32>(frame + 4);
-        // handler(record, frame, context, dispatcher context), cdecl.
         cpu.esp -= 20;
         app->getMemory<x86::reg32>(cpu.esp + 4) = recordAddress;
         app->getMemory<x86::reg32>(cpu.esp + 8) = frame;
@@ -1353,8 +1292,6 @@ BOOL SetEndOfFile(WinApplication* app, x86::CPU& cpu,
     return file ? file->truncate() : 0;
 }
 
-// The environment block is fixed before guest code runs (WinApplication::setEnvironment); only the CRT's _putenv
-// would change it, and the game does not call it.
 BOOL SetEnvironmentVariableA(WinApplication* app, x86::CPU& cpu,
                              LPCSTR lpName, LPCSTR lpValue)
 {
@@ -1370,7 +1307,6 @@ BOOL SetEnvironmentVariableW(WinApplication* app, x86::CPU& cpu,
     RC_USE(lpValue);
     return 0;
 }
-// Kept and returned; there are no critical-error or GP-fault dialogs to suppress.
 UINT SetErrorMode(WinApplication* app, x86::CPU& cpu, UINT uMode)
 {
     RC_USE(app);
@@ -1386,7 +1322,6 @@ BOOL SetEvent(WinApplication* app, x86::CPU& cpu,
     RC_USE(cpu);
     if (win32::Event::setHandle(hEvent))
         return 1;
-    // Windows fails the call for a closed handle; a thread may signal one its owner just closed.
     pf::logError("SetEvent: no event with handle 0x%x", hEvent);
     return 0;
 }
@@ -1404,7 +1339,6 @@ BOOL SetFileAttributesA(WinApplication* app, x86::CPU& cpu,
 DWORD SetFilePointer(WinApplication* app, x86::CPU& cpu,
                      HANDLE hFile, LONG lDistanceToMove, PLONG lpDistanceToMoveHigh, DWORD dwMoveMethod)
 {
-    // Files are below 4 GB: a high part may only extend the sign of the low one, and the new high part is 0.
     win32::File* file = dynamic_cast<win32::File*>(app->getResource(hFile));
     if (!file || dwMoveMethod > 2)
     {
@@ -1462,22 +1396,18 @@ BOOL SetThreadPriority(WinApplication* app, x86::CPU& cpu,
 LPTOP_LEVEL_EXCEPTION_FILTER SetUnhandledExceptionFilter(WinApplication* app, x86::CPU& cpu,
                                                          LPTOP_LEVEL_EXCEPTION_FILTER lpTopLevelExceptionFilter)
 {
-    // Kept and returned as Windows does; no guest exception reaches a filter on the port (they trap).
     RC_USE(app);
     RC_USE(cpu);
     static std::atomic<x86::reg32> s_filter{0};
     return s_filter.exchange(lpTopLevelExceptionFilter);
 }
 
-// Without the execution lock. Long and infinite sleeps wake up in slices to see a terminating thread.
 DWORD SleepEx(WinApplication* app, x86::CPU& cpu,
               DWORD dwMilliseconds, BOOL bAlertable)
 {
     RC_USE(bAlertable);
     static const DWORD Slice = 100;
     static const DWORD Infinite = 0xffffffff;
-    // The main loop does this once per frame. Extreme Racers has no other thread that wants a turn, and the shortest wait of
-    // the system takes 0.4 ms.
     if (!dwMilliseconds)
     {
         app->allowPreemption(cpu);
@@ -1508,7 +1438,6 @@ BOOL TerminateThread(WinApplication* app, x86::CPU& cpu,
 {
     RC_USE(cpu);
     RC_USE(dwExitCode);
-    // The pseudo handle of the calling thread is not a thread object: the call fails, the thread goes on.
     Thread* thread = dynamic_cast<Thread*>(app->getResource(hThread));
     if (!thread)
         return 0;
@@ -1520,7 +1449,6 @@ BOOL TerminateThread(WinApplication* app, x86::CPU& cpu,
 
 static std::atomic<uint64_t> s_tlsUsed{0};
 
-// TLS_OUT_OF_INDEXES when all slots are taken.
 DWORD TlsAlloc(WinApplication* app, x86::CPU& cpu)
 {
     RC_USE(app);
@@ -1562,7 +1490,6 @@ BOOL TlsSetValue(WinApplication* app, x86::CPU& cpu,
         lpTlsValue ? x86::reg32(static_cast<x86::reg8*>(lpTlsValue) - g_guestBase) : 0;
     return 1;
 }
-// Only reached on a guest exception, which the port cannot recover from.
 LONG UnhandledExceptionFilter(WinApplication* app, x86::CPU& cpu,
                               struct _EXCEPTION_POINTERS *ExceptionInfo)
 {
@@ -1581,7 +1508,6 @@ BOOL UnmapViewOfFile(WinApplication* app, x86::CPU& cpu,
     return 1;
 }
 
-// Every block is reserved and committed at once: committing pages of a block returns them as they are.
 x86::reg32 VirtualAlloc(WinApplication* app, x86::CPU& cpu,
                         Packed<void> lpAddress, SIZE_T dwSize, DWORD flAllocationType, DWORD flProtect)
 {
@@ -1611,14 +1537,11 @@ BOOL VirtualFree(WinApplication* app, x86::CPU& cpu,
     MemMap* memBlock = lpAddress ? MemMap::findBlock(lpAddress) : nullptr;
     if (!memBlock)
         return 0;
-    // MEM_DECOMMIT keeps the block: its pages stay committed.
     if (dwFreeType == MEM_RELEASE)
         delete memBlock;
     return 1;
 }
 
-// Guest memory is always readable and writable and code is never fetched from it, so a protection change has
-// no effect; the previous protection reads as PAGE_READWRITE. The call fails outside guest memory.
 BOOL VirtualProtect(WinApplication* app, x86::CPU& cpu,
                     Packed<void> lpAddress, SIZE_T dwSize, DWORD flNewProtect, DWORD* lpflOldProtect)
 {
@@ -1628,7 +1551,7 @@ BOOL VirtualProtect(WinApplication* app, x86::CPU& cpu,
         setLastError(app, cpu, error::InvalidParameter);
         return 0;
     }
-    *lpflOldProtect = 0x04;     // PAGE_READWRITE
+    *lpflOldProtect = 0x04;
     return 1;
 }
 
@@ -1642,15 +1565,14 @@ SIZE_T VirtualQuery(WinApplication* app, x86::CPU& cpu,
         return 0;
     lpBuffer->BaseAddress = memBlock->getBlockStart();
     lpBuffer->AllocationBase = memBlock->getBlockStart();
-    lpBuffer->AllocationProtect = 0x04; //READWRITE
+    lpBuffer->AllocationProtect = 0x04;
     lpBuffer->RegionSize = memBlock->getBlockSize();
-    lpBuffer->State = 0x1000; //COMMIT
-    lpBuffer->Protect = 0x04; //READWRITE
-    lpBuffer->Type = 0x20000; //PRIVATE
+    lpBuffer->State = 0x1000;
+    lpBuffer->Protect = 0x04;
+    lpBuffer->Type = 0x20000;
     return sizeof(*lpBuffer);
 }
 
-// Events, semaphores and mutexes; any other handle fails the wait (WAIT_FAILED).
 DWORD WaitForMultipleObjectsEx(WinApplication* app, x86::CPU& cpu,
                                DWORD nCount, const HANDLE *lpHandles, BOOL bWaitAll,
                                DWORD dwMilliseconds, BOOL bAlertable)
@@ -1658,7 +1580,6 @@ DWORD WaitForMultipleObjectsEx(WinApplication* app, x86::CPU& cpu,
     RC_USE(bAlertable);
     static const DWORD WAIT_TIMEOUT = 0x102;
     const x86::reg32 thread = threadField(app, cpu, teb::ThreadId);
-    // A wait that is satisfied at once keeps the execution lock: no hand-off to another thread.
     DWORD result = DWORD(win32::Event::wait(cpu, lpHandles, nCount, bWaitAll != 0, 0, thread));
     if (result != WAIT_TIMEOUT || dwMilliseconds == 0)
         return result;
@@ -1677,7 +1598,6 @@ DWORD WaitForMultipleObjects(WinApplication* app, x86::CPU& cpu,
 DWORD WaitForSingleObject(WinApplication* app, x86::CPU& cpu,
                           HANDLE hHandle, DWORD dwMilliseconds)
 {
-    // A thread is waited for until it has ended.
     if (const win32::Thread* thread = dynamic_cast<win32::Thread*>(app->getResource(hHandle)))
     {
         static const DWORD WAIT_TIMEOUT = 0x102;
@@ -1699,8 +1619,6 @@ DWORD WaitForSingleObject(WinApplication* app, x86::CPU& cpu,
     }
     return WaitForMultipleObjectsEx(app, cpu, 1, &hHandle, 0, dwMilliseconds, 0);
 }
-// Code points below 256 map to the same byte, others to the default character. cchWideChar -1 converts up to and
-// with the terminator; cbMultiByte 0 asks for the length; a buffer too small fails.
 int WideCharToMultiByte(WinApplication* app, x86::CPU& cpu,
                         UINT CodePage, DWORD dwFlags, LPCWCH lpWideCharStr, int cchWideChar,
                         LPSTR lpMultiByteStr, int cbMultiByte, LPCCH lpDefaultChar, LPBOOL lpUsedDefaultChar)
@@ -1725,7 +1643,7 @@ int WideCharToMultiByte(WinApplication* app, x86::CPU& cpu,
         return length;
     if (!lpMultiByteStr)
         return 0;
-    for (int i = 0; i < std::min(length, cbMultiByte); ++i)     // too small: filled, and 0 returned
+    for (int i = 0; i < std::min(length, cbMultiByte); ++i)
     {
         const WCHAR c = lpWideCharStr[i];
         if (c < 0x100)
@@ -1778,8 +1696,6 @@ BOOL WriteFile(WinApplication* app, x86::CPU& cpu,
     }
 }
 
-// ---- Private profiles (ini files) ----------------------------------------------------------------------------
-
 namespace
 {
 
@@ -1794,8 +1710,6 @@ std::string trim(const std::string& text)
     return text.substr(first, text.find_last_not_of(" \t\r") - first + 1);
 }
 
-// The sections of an ini file in file order with their key=value lines, keys and values trimmed and values
-// without surrounding quotes; a section named twice is one section. Empty when the file does not exist.
 Profile readProfile(const char* fileName)
 {
     Profile profile;
@@ -1809,7 +1723,6 @@ Profile readProfile(const char* fileName)
     if (!text.empty())
         file.read(&text[0], x86::reg32(text.size()), &length);
     text.resize(length);
-    // A UTF-8 byte order mark is not part of the first line.
     if (text.compare(0, 3, "\xef\xbb\xbf") == 0)
         text.erase(0, 3);
     size_t section = std::string::npos;
@@ -1880,8 +1793,6 @@ bool readProfileValue(const char* fileName, const char* section, const char* key
     return false;
 }
 
-// Stores the strings, each terminated, then a final terminator. A list that does not fit is cut to size - 2
-// characters, terminated twice, and size - 2 is returned, as Windows does.
 DWORD copyProfileList(const std::vector<std::string>& items, LPSTR buffer, DWORD size)
 {
     if (!buffer || size < 2)
@@ -1918,7 +1829,6 @@ UINT GetPrivateProfileIntA(WinApplication* app, x86::CPU& cpu,
     return UINT(strtol(value.c_str(), nullptr, 10));
 }
 
-// "key=value" per entry.
 DWORD GetPrivateProfileSectionA(WinApplication* app, x86::CPU& cpu,
                                 LPCSTR lpAppName, LPSTR lpReturnedString, DWORD nSize, LPCSTR lpFileName)
 {
@@ -1935,7 +1845,6 @@ DWORD GetPrivateProfileSectionA(WinApplication* app, x86::CPU& cpu,
     return copyProfileList(lines, lpReturnedString, nSize);
 }
 
-// A null section name lists the section names, a null key name the keys of the section.
 DWORD GetPrivateProfileStringA(WinApplication* app, x86::CPU& cpu,
                                LPCSTR lpAppName, LPCSTR lpKeyName, LPCSTR lpDefault, LPSTR lpReturnedString,
                                DWORD nSize, LPCSTR lpFileName)
@@ -1968,8 +1877,6 @@ DWORD GetPrivateProfileStringA(WinApplication* app, x86::CPU& cpu,
     lpReturnedString[length] = 0;
     return length;
 }
-
-// ---- Heaps (HeapCreate, the process heap) and global memory: all on the guest heap ---------------------------
 
 namespace
 {
@@ -2004,7 +1911,6 @@ HANDLE HeapCreate(WinApplication* app, x86::CPU& cpu,
     return app->allocateResource(new Heap());
 }
 
-// The blocks of the heap stay allocated (the CRT destroys its heap only when start-up fails).
 BOOL HeapDestroy(WinApplication* app, x86::CPU& cpu,
                  HANDLE hHeap)
 {
@@ -2042,16 +1948,15 @@ x86::reg32 HeapReAlloc(WinApplication* app, x86::CPU& cpu,
         setLastError(app, cpu, error::InvalidParameter);
         return 0;
     }
-    // Blocks never grow or shrink where they are; Windows may refuse an in-place request too (_expand then fails).
     if (dwFlags & HEAP_REALLOC_IN_PLACE_ONLY)
     {
-        setLastError(app, cpu, 8);  // ERROR_NOT_ENOUGH_MEMORY
+        setLastError(app, cpu, 8);
         return 0;
     }
     const x86::reg32 address = heap::allocate(dwBytes, false);
     if (!address)
     {
-        setLastError(app, cpu, 8);  // ERROR_NOT_ENOUGH_MEMORY; the old block stays
+        setLastError(app, cpu, 8);
         return 0;
     }
     memcpy(&app->getMemory<x86::reg8>(address), &app->getMemory<x86::reg8>(lpMem), std::min(oldSize, dwBytes));
@@ -2071,7 +1976,6 @@ SIZE_T HeapSize(WinApplication* app, x86::CPU& cpu,
     return heap::size(lpMem);
 }
 
-// The CRT debug heap validates its own structures; the blocks themselves are always valid here.
 BOOL HeapValidate(WinApplication* app, x86::CPU& cpu,
                   HANDLE hHeap, DWORD dwFlags, x86::reg32 lpMem)
 {
@@ -2080,7 +1984,6 @@ BOOL HeapValidate(WinApplication* app, x86::CPU& cpu,
     return isHeap(app, hHeap) && (!lpMem || heap::size(lpMem) != 0xffffffff) ? 1 : 0;
 }
 
-// Global memory is never moved: a handle is the block's address, also for GMEM_MOVEABLE.
 x86::reg32 GlobalAlloc(WinApplication* app, x86::CPU& cpu,
                        UINT uFlags, SIZE_T dwBytes)
 {
@@ -2114,16 +2017,12 @@ BOOL GlobalUnlock(WinApplication* app, x86::CPU& cpu,
     return 0;
 }
 
-// ---- Resources of the executable ------------------------------------------------------------------------------
-
 namespace
 {
 
 x86::reg32 s_imageBase = 0;
 x86::reg32 s_resourceSection = 0;
 
-// OffsetToData of the entry of a resource directory (PE IMAGE_RESOURCE_DIRECTORY) with an integer id, or with a
-// name when id is a string address (compared without case, as Windows does); 0 when there is none.
 x86::reg32 findResourceEntry(WinApplication* app, x86::reg32 directory, x86::reg32 id)
 {
     const x86::reg32 count = x86::reg32(app->getMemory<x86::reg16>(directory + 12)) +
@@ -2137,7 +2036,6 @@ x86::reg32 findResourceEntry(WinApplication* app, x86::reg32 directory, x86::reg
         bool match;
         if (nameWord & 0x80000000)
         {
-            // Counted UTF-16 name.
             const x86::reg32 text = s_resourceSection + (nameWord & 0x7fffffff);
             const x86::reg32 length = app->getMemory<x86::reg16>(text);
             match = byName && strlen(name) == length;
@@ -2165,7 +2063,6 @@ void setResourceSection(x86::reg32 imageBase, x86::reg32 address)
     s_resourceSection = address;
 }
 
-// The handle is the guest address of the resource's data entry (RVA, size, code page, reserved).
 x86::reg32 FindResourceA(WinApplication* app, x86::CPU& cpu,
                          HMODULE hModule, x86::reg32 lpName, x86::reg32 lpType)
 {
@@ -2173,7 +2070,6 @@ x86::reg32 FindResourceA(WinApplication* app, x86::CPU& cpu,
     RC_USE(hModule);
     if (!s_resourceSection)
         return 0;
-    // Type, name and language levels; the first language is taken.
     const x86::reg32 type = findResourceEntry(app, s_resourceSection, lpType);
     if (!(type & 0x80000000))
         return 0;
@@ -2219,7 +2115,6 @@ HFILE _lclose(WinApplication* app, x86::CPU& cpu, HFILE hFile)
     return app->freeResource(hFile) ? hFile : HFILE_ERROR;
 }
 
-// OF_READ (0), OF_WRITE (1) or OF_READWRITE (2); share flags are ignored.
 HFILE _lopen(WinApplication* app, x86::CPU& cpu, LPCSTR lpPathName, int iReadWrite)
 {
     RC_USE(cpu);
@@ -2235,9 +2130,6 @@ HFILE _lopen(WinApplication* app, x86::CPU& cpu, LPCSTR lpPathName, int iReadWri
     }
     return app->allocateResource(file);
 }
-
-
-// ---- Synchronisation, threads, process ---------------------------------------------------------------------------
 
 BOOL ReleaseMutex(WinApplication* app, x86::CPU& cpu,
                   HANDLE hMutex)
@@ -2280,8 +2172,6 @@ void Sleep(WinApplication* app, x86::CPU& cpu,
     SleepEx(app, cpu, dwMilliseconds, 0);
 }
 
-// Returns the previous suspend count. The caller holds the execution lock, so the target is not running guest code;
-// it stops before it next takes the lock. A thread suspending itself stops here.
 DWORD SuspendThread(WinApplication* app, x86::CPU& cpu,
                     HANDLE hThread)
 {
@@ -2307,7 +2197,6 @@ void TerminateProcess(WinApplication* app, x86::CPU& cpu,
     ExitProcess(app, cpu, uExitCode);
 }
 
-// The process has no exception dispatcher: a raised exception ends it.
 void RaiseException(WinApplication* app, x86::CPU& cpu,
                     DWORD dwExceptionCode, DWORD dwExceptionFlags, DWORD nNumberOfArguments,
                     const x86::reg32* lpArguments)
@@ -2317,7 +2206,6 @@ void RaiseException(WinApplication* app, x86::CPU& cpu,
                 dwExceptionFlags, nNumberOfArguments);
 }
 
-// The counter is in microseconds (QueryPerformanceFrequency would report 1 MHz).
 BOOL QueryPerformanceCounter(WinApplication* app, x86::CPU& cpu,
                              x86::reg64* lpPerformanceCount)
 {
@@ -2369,10 +2257,6 @@ UINT SetHandleCount(WinApplication* app, x86::CPU& cpu,
     return uNumber;
 }
 
-// ---- Files ----------------------------------------------------------------------------------------------------
-
-// Finds a file by name in the current directory (lpPath null) or the given one. Libraries the port provides are
-// found in the current directory, as an installed driver would be.
 DWORD SearchPathA(WinApplication* app, x86::CPU& cpu,
                   LPCSTR lpPath, LPCSTR lpFileName, LPCSTR lpExtension, DWORD nBufferLength, LPSTR lpBuffer,
                   x86::reg32* lpFilePart)
@@ -2396,7 +2280,6 @@ DWORD SearchPathA(WinApplication* app, x86::CPU& cpu,
     return result;
 }
 
-// MS-DOS date and time of a FILETIME (100 ns units since 1601).
 BOOL FileTimeToDosDateTime(WinApplication* app, x86::CPU& cpu,
                            const FILETIME* lpFileTime, LPWORD lpFatDate, LPWORD lpFatTime)
 {
@@ -2406,7 +2289,7 @@ BOOL FileTimeToDosDateTime(WinApplication* app, x86::CPU& cpu,
         return 0;
     const x86::reg64 ticks = (x86::reg64(lpFileTime->dwHighDateTime) << 32) | lpFileTime->dwLowDateTime;
     const int64_t unixSeconds = int64_t(ticks / 10000000) - 11644473600LL;
-    if (unixSeconds < 315532800)    // before 1980
+    if (unixSeconds < 315532800)
         return 0;
     const time_t t = time_t(unixSeconds);
     struct tm parts;
@@ -2416,7 +2299,6 @@ BOOL FileTimeToDosDateTime(WinApplication* app, x86::CPU& cpu,
     return 1;
 }
 
-// Guest memory is always mapped: pointers are bad only when null or outside the guest address space.
 BOOL IsBadReadPtr(WinApplication* app, x86::CPU& cpu,
                   x86::reg32 lp, x86::reg32 ucb)
 {
@@ -2431,9 +2313,6 @@ BOOL IsBadWritePtr(WinApplication* app, x86::CPU& cpu,
     return IsBadReadPtr(app, cpu, lp, ucb);
 }
 
-// ---- Environment and locale (the "C" locale with code page 1252) ------------------------------------------------
-
-// No wide block, as on Windows 9x: the CRT then takes the ANSI block (GetEnvironmentStrings).
 x86::reg32 GetEnvironmentStringsW(WinApplication* app, x86::CPU& cpu)
 {
     setLastError(app, cpu, error::CallNotImplemented);
@@ -2452,7 +2331,6 @@ BOOL FreeEnvironmentStringsW(WinApplication* app, x86::CPU& cpu,
 static const DWORD LCMAP_LOWERCASE = 0x100;
 static const DWORD LCMAP_UPPERCASE = 0x200;
 
-// Case mapping of ASCII; other flags copy. cchSrc -1 includes the terminator; cchDest 0 asks for the length.
 int LCMapStringA(WinApplication* app, x86::CPU& cpu,
                  DWORD Locale, DWORD dwMapFlags, LPCSTR lpSrcStr, int cchSrc, LPSTR lpDestStr, int cchDest)
 {
@@ -2504,8 +2382,6 @@ int LCMapStringW(WinApplication* app, x86::CPU& cpu,
     return length;
 }
 
-// CT_CTYPE1 classes of a character below 256 (C1_UPPER 1, LOWER 2, DIGIT 4, SPACE 8, PUNCT 0x10, CNTRL 0x20,
-// BLANK 0x40, XDIGIT 0x80, ALPHA 0x100).
 static WORD characterType(int c)
 {
     WORD type = 0;
@@ -2616,19 +2492,18 @@ int CompareStringW(WinApplication* app, x86::CPU& cpu,
     return compareStrings(dwCmpFlags, lpString1, cchCount1, lpString2, cchCount2);
 }
 
-// Locale data of English (United States) with code page 1252; unknown items are not found (0).
 static const char* localeInfo(DWORD type)
 {
     switch (type & 0xffff)
     {
-    case 0x0001: return "0409";     // LOCALE_ILANGUAGE
-    case 0x0003: return "ENU";      // LOCALE_SABBREVLANGNAME
-    case 0x0007: return "USA";      // LOCALE_SABBREVCTRYNAME
-    case 0x000b: return "437";      // LOCALE_IDEFAULTCODEPAGE
-    case 0x000e: return ".";        // LOCALE_SDECIMAL
-    case 0x000f: return ",";        // LOCALE_STHOUSAND
-    case 0x0010: return "3;0";      // LOCALE_SGROUPING
-    case 0x1004: return "1252";     // LOCALE_IDEFAULTANSICODEPAGE
+    case 0x0001: return "0409";
+    case 0x0003: return "ENU";
+    case 0x0007: return "USA";
+    case 0x000b: return "437";
+    case 0x000e: return ".";
+    case 0x000f: return ",";
+    case 0x0010: return "3;0";
+    case 0x1004: return "1252";
     default:     return nullptr;
     }
 }
@@ -2670,7 +2545,6 @@ int GetLocaleInfoW(WinApplication* app, x86::CPU& cpu,
     return length;
 }
 
-// Formats with the US defaults (M/d/yyyy, h:mm:ss tt) when no format is given; a format string is used as is.
 static int formatResult(const std::string& text, LPSTR buffer, int size)
 {
     const int length = int(text.size()) + 1;
@@ -2691,8 +2565,6 @@ static SYSTEMTIME timeOrNow(const SYSTEMTIME* time)
     return now;
 }
 
-// Expands a date or time picture of the English (United States) locale: d dd ddd dddd, M MM MMM MMMM, y yy yyyy,
-// h hh H HH, m mm, s ss, t tt; text in single quotes is literal ('' is a quote); era (g) is left out.
 static std::string formatPicture(const SYSTEMTIME& t, const char* picture)
 {
     static const char* const days[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
@@ -2772,7 +2644,6 @@ static std::string formatPicture(const SYSTEMTIME& t, const char* picture)
     return out;
 }
 
-// DATE_SHORTDATE (1, "M/d/yyyy") or DATE_LONGDATE (2, "dddd, MMMM dd, yyyy") without a picture.
 int GetDateFormatA(WinApplication* app, x86::CPU& cpu,
                    DWORD Locale, DWORD dwFlags, const SYSTEMTIME* lpDate, LPCSTR lpFormat, LPSTR lpDateStr,
                    int cchDate)
@@ -2790,8 +2661,6 @@ int GetDateFormatA(WinApplication* app, x86::CPU& cpu,
     return result;
 }
 
-// Without a picture: "h:mm:ss tt", less TIME_NOMINUTESORSECONDS (1), TIME_NOSECONDS (2), TIME_NOTIMEMARKER (4),
-// and with H for TIME_FORCE24HOURFORMAT (8).
 int GetTimeFormatA(WinApplication* app, x86::CPU& cpu,
                    DWORD Locale, DWORD dwFlags, const SYSTEMTIME* lpTime, LPCSTR lpFormat, LPSTR lpTimeStr,
                    int cchTime)
@@ -2821,9 +2690,6 @@ int GetTimeFormatA(WinApplication* app, x86::CPU& cpu,
     return result;
 }
 
-// ---- Imports of Speed.exe added for this game ------------------------------------------------------------------
-
-// Guest code is always mapped: a code pointer is bad only when null or outside the guest address space.
 BOOL IsBadCodePtr(WinApplication* app, x86::CPU& cpu, x86::reg32 lpfn)
 {
     RC_USE(app);
@@ -2831,7 +2697,6 @@ BOOL IsBadCodePtr(WinApplication* app, x86::CPU& cpu, x86::reg32 lpfn)
     return lpfn == 0 || !MemMap::isGuestRange(lpfn, 1) ? 1 : 0;
 }
 
-// The code pages the shims convert: ANSI 1252 and the OEM pages 437 and 850 (both read as Latin-1 here).
 BOOL IsValidCodePage(WinApplication* app, x86::CPU& cpu, UINT CodePage)
 {
     RC_USE(app);
@@ -2839,12 +2704,10 @@ BOOL IsValidCodePage(WinApplication* app, x86::CPU& cpu, UINT CodePage)
     return CodePage == 1252 || CodePage == 437 || CodePage == 850 ? 1 : 0;
 }
 
-// The one installed locale: English (United States), 0x0409.
 static const DWORD LocaleEnglishUs = 0x0409;
 
 static DWORD resolveLocale(DWORD locale)
 {
-    // LOCALE_SYSTEM_DEFAULT, LOCALE_USER_DEFAULT and LOCALE_NEUTRAL stand for the installed locale.
     return locale == 0x0800 || locale == 0x0400 || locale == 0 ? LocaleEnglishUs : locale & 0xffff;
 }
 
@@ -2856,7 +2719,6 @@ BOOL IsValidLocale(WinApplication* app, x86::CPU& cpu, DWORD Locale, DWORD dwFla
     return resolveLocale(Locale) == LocaleEnglishUs ? 1 : 0;
 }
 
-// Calls the callback once with the locale id as 8 hex digits, as Windows passes it.
 BOOL EnumSystemLocalesA(WinApplication* app, x86::CPU& cpu, x86::reg32 lpLocaleEnumProc, DWORD dwFlags)
 {
     RC_USE(dwFlags);
@@ -2867,7 +2729,6 @@ BOOL EnumSystemLocalesA(WinApplication* app, x86::CPU& cpu, x86::reg32 lpLocaleE
     }
     MemMap text(16);
     snprintf(&app->getMemory<char>(text.getBlockStart()), 16, "%08X", unsigned(LocaleEnglishUs));
-    // BOOL CALLBACK (LPSTR), stdcall.
     cpu.esp -= 8;
     app->getMemory<x86::reg32>(cpu.esp + 0) = lpLocaleEnumProc;
     app->getMemory<x86::reg32>(cpu.esp + 4) = text.getBlockStart();
@@ -2875,7 +2736,6 @@ BOOL EnumSystemLocalesA(WinApplication* app, x86::CPU& cpu, x86::reg32 lpLocaleE
     return 1;
 }
 
-// There is no console: no input events are waiting.
 BOOL GetNumberOfConsoleInputEvents(WinApplication* app, x86::CPU& cpu, HANDLE hConsoleInput,
                                    LPDWORD lpNumberOfEvents)
 {
@@ -2896,7 +2756,6 @@ DWORD GetUserDefaultLCID(WinApplication* app, x86::CPU& cpu)
     return LocaleEnglishUs;
 }
 
-// UTC in 100 ns units since 1601.
 void GetSystemTimeAsFileTime(WinApplication* app, x86::CPU& cpu, LPFILETIME lpSystemTimeAsFileTime)
 {
     RC_USE(app);
@@ -2910,8 +2769,6 @@ void GetSystemTimeAsFileTime(WinApplication* app, x86::CPU& cpu, LPFILETIME lpSy
     lpSystemTimeAsFileTime->dwHighDateTime = DWORD(ticks >> 32);
 }
 
-// No process list on the Vita: the snapshot fails (INVALID_HANDLE_VALUE). The game's single-instance check then
-// reports no other instance.
 HANDLE CreateToolhelp32Snapshot(WinApplication* app, x86::CPU& cpu, DWORD dwFlags, DWORD th32ProcessID)
 {
     RC_USE(dwFlags);
@@ -2936,7 +2793,6 @@ BOOL Process32Next(WinApplication* app, x86::CPU& cpu, HANDLE hSnapshot, x86::re
     return 0;
 }
 
-// There are no short (8.3) names: an existing path is its own long name.
 DWORD GetLongPathNameA(WinApplication* app, x86::CPU& cpu, LPCSTR lpszShortPath, LPSTR lpszLongPath,
                        DWORD cchBuffer)
 {
@@ -2957,10 +2813,8 @@ DWORD GetLongPathNameA(WinApplication* app, x86::CPU& cpu, LPCSTR lpszShortPath,
     return returnPath(lpszLongPath, cchBuffer, path);
 }
 
-// The process runs on one CPU as far as the guest knows (GetSystemInfo); masks are kept, not applied. The game
-// changes them only around its MHz measurement, which the reported CPU vendor skips.
 static DWORD s_processAffinity = 1;
-static DWORD s_priorityClass = 0x20;   // NORMAL_PRIORITY_CLASS
+static DWORD s_priorityClass = 0x20;
 
 BOOL SetProcessAffinityMask(WinApplication* app, x86::CPU& cpu, HANDLE hProcess, DWORD dwProcessAffinityMask)
 {
@@ -2986,8 +2840,6 @@ BOOL GetProcessAffinityMask(WinApplication* app, x86::CPU& cpu, HANDLE hProcess,
     return 1;
 }
 
-// IDLE, BELOW_NORMAL, NORMAL, ABOVE_NORMAL, HIGH or REALTIME; the class is kept and reported, thread priorities
-// alone decide scheduling.
 BOOL SetPriorityClass(WinApplication* app, x86::CPU& cpu, HANDLE hProcess, DWORD dwPriorityClass)
 {
     static const DWORD classes[] = { 0x40, 0x4000, 0x20, 0x8000, 0x80, 0x100 };
@@ -3011,7 +2863,6 @@ DWORD GetPriorityClass(WinApplication* app, x86::CPU& cpu, HANDLE hProcess)
     return s_priorityClass;
 }
 
-// QueryPerformanceCounter counts microseconds of the process clock.
 BOOL QueryPerformanceFrequency(WinApplication* app, x86::CPU& cpu, x86::reg64* lpFrequency)
 {
     RC_USE(app);
@@ -3023,8 +2874,6 @@ BOOL QueryPerformanceFrequency(WinApplication* app, x86::CPU& cpu, x86::reg64* l
     return 1;
 }
 
-// The CPU profile of cpuid (cpu.cpp): x87 without the FDIV erratum, cmpxchg8b, rdtsc and MMX; no SSE, SSE2 or
-// 3DNow!.
 BOOL IsProcessorFeaturePresent(WinApplication* app, x86::CPU& cpu, DWORD ProcessorFeature)
 {
     RC_USE(app);
@@ -3034,7 +2883,6 @@ BOOL IsProcessorFeaturePresent(WinApplication* app, x86::CPU& cpu, DWORD Process
         || ProcessorFeature == PF_RDTSC_INSTRUCTION_AVAILABLE ? 1 : 0;
 }
 
-// Case-insensitive comparison of the "C" locale: negative, 0 or positive.
 int lstrcmpiA(WinApplication* app, x86::CPU& cpu, LPCSTR lpString1, LPCSTR lpString2)
 {
     RC_USE(app);
@@ -3045,7 +2893,6 @@ int lstrcmpiA(WinApplication* app, x86::CPU& cpu, LPCSTR lpString1, LPCSTR lpStr
                           reinterpret_cast<const x86::reg8*>(lpString2), -1) - CSTR_EQUAL;
 }
 
-// Names below U+0100 only (the code page of every guest path); others fail with ERROR_FILE_NOT_FOUND.
 HANDLE CreateFileW(WinApplication* app, x86::CPU& cpu,
                    LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
                    LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition,
@@ -3070,7 +2917,6 @@ HANDLE CreateFileW(WinApplication* app, x86::CPU& cpu,
                        dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
 }
 
-// Local memory is the guest heap, as for GlobalAlloc (FormatMessageA allocates with it). NULL on success.
 x86::reg32 LocalFree(WinApplication* app, x86::CPU& cpu, x86::reg32 hMem)
 {
     if (!hMem || heap::release(hMem))
@@ -3079,8 +2925,6 @@ x86::reg32 LocalFree(WinApplication* app, x86::CPU& cpu, x86::reg32 hMem)
     return hMem;
 }
 
-// System messages (FORMAT_MESSAGE_FROM_SYSTEM) of the error codes the shims set, in English, optionally in a
-// buffer the call allocates; message strings and modules with inserts are not supported.
 DWORD FormatMessageA(WinApplication* app, x86::CPU& cpu, DWORD dwFlags, x86::reg32 lpSource, DWORD dwMessageId,
                      DWORD dwLanguageId, x86::reg32 lpBuffer, DWORD nSize, x86::reg32 Arguments)
 {
@@ -3121,7 +2965,7 @@ DWORD FormatMessageA(WinApplication* app, x86::CPU& cpu, DWORD dwFlags, x86::reg
     }
     if (!found)
     {
-        setLastError(app, cpu, 317);    // ERROR_MR_MID_NOT_FOUND
+        setLastError(app, cpu, 317);
         return 0;
     }
     const std::string text = std::string(found) + "\r\n";
@@ -3146,7 +2990,6 @@ DWORD FormatMessageA(WinApplication* app, x86::CPU& cpu, DWORD dwFlags, x86::reg
     return length;
 }
 
-// STILL_ACTIVE (259) until the thread returned or called ExitThread.
 BOOL GetExitCodeThread(WinApplication* app, x86::CPU& cpu, HANDLE hThread, LPDWORD lpExitCode)
 {
     static const DWORD STILL_ACTIVE = 259;
@@ -3217,7 +3060,6 @@ BOOL SetupComm(WinApplication* app, x86::CPU& cpu, HANDLE hFile, DWORD dwInQueue
     return noCommDevice(app, cpu, "SetupComm");
 }
 
-// The spin count does not matter: a section is a host mutex.
 BOOL InitializeCriticalSectionAndSpinCount(WinApplication* app, x86::CPU& cpu,
                                            LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount)
 {

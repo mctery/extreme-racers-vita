@@ -1,6 +1,4 @@
 #pragma once
-// What the native versions of translated functions share (fast*.cpp, surfaces.cpp). Their arguments lie on the guest's stack
-// behind the return address; the caller removes them. translated=1 in er.cfg runs the translated functions, to compare.
 #include <game.h>
 #include <lib/winapp.h>
 #include <platform/config.h>
@@ -27,8 +25,6 @@ inline bool translated()
 }
 #define UNLESS_NATIVE(name) if (__builtin_expect(port::native::translated(), 0)) { name##_guest(app, cpu); return; }
 
-// Calls of translated functions: by name, and by address where the game has a pointer. The translation leaves out putting back
-// ebx, esi, edi and ebp where every caller it knows keeps them itself. They return eax.
 typedef void (*Function)(App*, x86::CPU&);
 
 template<class Run> inline reg32 callWith(x86::CPU& cpu, std::initializer_list<reg32> arguments, const Run& run)
@@ -53,7 +49,6 @@ inline reg32 callAt(App* app, x86::CPU& cpu, reg32 function, std::initializer_li
     return callWith(cpu, arguments, [&] { cpu.ip = function; app->dynamic_call(function, cpu); });
 }
 
-// A setting of the engine by its number, as game.exe keeps them. More than a half means yes.
 inline float setting(reg32 number)
 {
     enum : reg32 { Count = 0x504104, List = 0x504108, Value = 0x8c };

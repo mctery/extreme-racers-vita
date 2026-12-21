@@ -1,16 +1,3 @@
-// opengl32.dll for the Vita: the part of OpenGL 1.2 that rendererx86.dll uses, drawn with pf::gxm.
-//
-// The renderer is offered cube maps and no other extension (glGetString): one texture unit, no buffer objects, no texture
-// combiners. It then draws each pass of a material on its own. All its geometry comes through glDrawRangeElements and
-// glDrawElements with client arrays.
-//
-// The embedded fixed-function programs transform the positions, apply the texture matrix and multiply the texture with the
-// vertex colour. Lighting and texture coordinate generation are done here, per vertex. The reflections of the cars, the only
-// use of cube maps, go to the car program of NFS Underground, which works them out on the GPU (reflect).
-// The vertices of models do not change (modelSurface): they are kept in memory of the GPU from their first draw on. Those that
-// are lit, and the shadows, are worked out by other threads (Job).
-// Fog is left out: the game only has it on the cars, from 0 to 800 metres, where it does not show.
-// The stencil serves the shadows: volumes count up and down, then a rectangle darkens what is marked.
 #include "opengl.h"
 #include "blockcompress.h"
 #include "pictures.h"
@@ -62,10 +49,10 @@ enum : uint32_t
 };
 enum { CmpLessEqual = 4, CmpGreater = 5, CmpAlways = 8, MaxTextureSize = 1024, Lights = 8 };
 
-struct Matrix { float m[16]; };             // column by column, as OpenGL has them
+struct Matrix { float m[16]; };
 const Matrix Identity = { { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 } };
 
-Matrix multiply(const Matrix& a, const Matrix& b)       // a * b
+Matrix multiply(const Matrix& a, const Matrix& b)
 {
     Matrix r;
     product(a.m, b.m, r.m);
@@ -86,17 +73,15 @@ struct Texture
     uint32_t    minFilter = 0x2702, magFilter = 0x2601;
     uint32_t    wrap[2] = { 0x2901, 0x2901 };
     bool        cube = false, alpha = false;
-    float       strength = 0;                   // of a cube map: the mean of its alpha channel
-    port::pictures::Job* job = nullptr;         // its picture is still being made
+    float       strength = 0;
+    port::pictures::Job* job = nullptr;
 };
 
 struct Array { bool on = false; int size = 4; uint32_t stride = 0; reg32 pointer = 0; };
 
 struct Light { bool on = false; float ambient[4] = { 0, 0, 0, 1 }, diffuse[4] = { 0, 0, 0, 0 }, position[4] = { 0, 0, 1, 0 }, attenuation[3] = { 1, 0, 0 }; };
 
-struct Vertex { float x, y, z; uint32_t colour; float u, v; };      // colour: 0xAARRGGBB
-
-// ---- State ----
+struct Vertex { float x, y, z; uint32_t colour; float u, v; };
 
 Stack           s_modelview, s_projection, s_texture;
 Stack*          s_matrix = &s_modelview;
@@ -105,7 +90,7 @@ Texture*        s_bound = nullptr;
 Texture*        s_cube = nullptr;
 bool            s_cubing, s_fogging, s_stencilTest, s_stencilUsed;
 uint32_t        s_stencilFunc = 0x207, s_stencilPass = 0x1e00;
-bool            s_dump, s_dumping;              // the next frame, this frame
+bool            s_dump, s_dumping;
 render::TextureStorage* s_white;
 uint8_t         s_reflectLayout, s_shadowLayout;
 float           s_fog[8];
@@ -119,7 +104,7 @@ bool            s_depthWrite = true;
 uint8_t         s_colourMask = 0xf;
 float           s_depthRange[2] = { 0, 1 }, s_clearColour[4], s_colour[4] = { 1, 1, 1, 1 };
 int             s_viewport[4] = { 0, 0, 960, 544 }, s_scissor[4] = { 0, 0, 960, 544 };
-bool            s_fenced;                       // a view in a part of the display, with the depth around it at 0 (clear)
+bool            s_fenced;
 int             s_rearView[4] = { -1, -1, -1, -1 };
 float           s_materialAmbient[4] = { 0.2f, 0.2f, 0.2f, 1 }, s_materialDiffuse[4] = { 0.8f, 0.8f, 0.8f, 1 };
 Light           s_lights[Lights];
@@ -131,26 +116,21 @@ render::DepthStorage* s_depth;
 render::Frame*  s_frame;
 uint8_t         s_layout, s_clearLayout;
 Counters        s_counters;
-uint32_t        s_counted;                      // frames, all of them
-uint32_t        s_textureBytes, s_busyUs, s_mostBusyUs, s_late;     // late: frames that took longer than one of the display
-uint32_t        s_partUs[PartCount], s_partCount[PartCount], s_partBytes[PartCount];   // of the frame being made
+uint32_t        s_counted;
+uint32_t        s_textureBytes, s_busyUs, s_mostBusyUs, s_late;
+uint32_t        s_partUs[PartCount], s_partCount[PartCount], s_partBytes[PartCount];
 int             s_mainThread = -1;
-bool            s_timed;                        // timing_log=on
-uint32_t        s_mostBytes, s_mostDraws;       // of vertices, in one frame
-uint32_t        s_resolveUs;                    // of the render thread
-// Where the colours of the array come from when it is a model's (mixColours): the array or a fixed colour, for rgb and alpha.
+bool            s_timed;
+uint32_t        s_mostBytes, s_mostDraws;
+uint32_t        s_resolveUs;
 struct Mix { bool on, rgb, alpha; float fixed[4]; } s_mix;
-// The lights of the surface being drawn are chosen when a lit draw wants them (lightsOf).
 struct LightsWanted { bool pending; float centre[3], radius; Matrix view; } s_wanted;
 reg32           s_strings[4];
-
 
 pf::gxm::Device& gpu() { return pf::gxm::Device::get(); }
 template<class T> T* guest(reg32 address) { return reinterpret_cast<T*>(win32::g_guestBase + address); }
 
 void settle(Texture& t);
-
-// ---- Frames ----
 
 void beginWork();
 
@@ -205,8 +185,6 @@ uint16_t viewport(const int* box, float minZ, float maxZ)
     return uint16_t(f.viewportCount++);
 }
 
-// One draw that clears a box of the display (OpenGL window coordinates, from the bottom): the colour, the depth to depthTo and
-// the stencil to 0.
 void clearBox(const int* box, bool colour, bool depth, bool stencil, float depthTo)
 {
     render::DrawCall* d = newCall();
@@ -220,7 +198,7 @@ void clearBox(const int* box, bool colour, bool depth, bool stencil, float depth
     d->state.depthEnable = d->state.depthWrite = depth ? 1 : 0;
     d->state.depthFunc = CmpAlways;
     d->state.stencil = stencil ? render::StencilClear : render::StencilOff;
-    d->viewport = viewport(box, 0, depthTo);   // the quad lies at the far end of the depth range
+    d->viewport = viewport(box, 0, depthTo);
     float* v = static_cast<float*>(render::allocateVertices(*s_frame, 48));
     float* c = render::allocateConstants(*s_frame, sizeof(render::ClearFragmentConstants) / 4, &d->fragmentConstants);
     if (!v || !c)
@@ -243,21 +221,13 @@ void clear(bool colour, bool depth, bool stencil)
 {
     const bool whole = s_scissor[0] <= 0 && s_scissor[1] <= 0 && s_scissor[2] >= int(s_width) && s_scissor[3] >= int(s_height);
     if (depth && !s_frame->drawCount && whole)
-        depth = false;                          // the frame starts with a cleared depth surface
-    stencil = stencil && s_stencilUsed;         // it is 0 until something counts
+        depth = false;
+    stencil = stencil && s_stencilUsed;
     if (!colour && !depth && !stencil)
         return;
     if (stencil)
         s_stencilUsed = false;
     clearBox(s_scissor, colour, depth, stencil, 1);
-    // The Vita's GPU does not end a view at the edges of its viewport: a triangle that reaches beyond them is drawn beyond
-    // them, and the window backwards of a race showed more than its frame (the emulator cuts at the edges). So when that view
-    // begins, the depth around its box becomes 0, the nearest: nothing of the view that tests the
-    // depth can be drawn there, and what does not test it tests it in its place (fence). What was around is finished; after
-    // such a view only flat pictures follow. The shadows' volumes, which test the depth the other way, may mark the stencil
-    // around the view, but what reads the stencil is fenced as well.
-    // Tests: view_edges=off leaves this out; view_spill=<pixels> makes such views larger than their scissor box, so that the
-    // emulator draws beyond the box as the Vita does.
     static const bool s_edges = pf::Config::getBool("view_edges", true);
     if (depth && !whole && s_edges && !memcmp(s_scissor, s_rearView, sizeof(s_rearView)))
     {
@@ -270,19 +240,15 @@ void clear(bool colour, bool depth, bool stencil)
     }
 }
 
-// A draw that does not test the depth, in a view whose surroundings have depth 0 (clear): it tests it after all, at depth 0
-// and without writing it, so that it passes where the depth is not 0, in the view, and nowhere around it.
 void fence(render::DrawCall* d)
 {
     if (!s_fenced || d->state.depthEnable)
         return;
     d->state.depthEnable = 1;
     d->state.depthWrite = 0;
-    d->state.depthFunc = 6;                     // not equal
+    d->state.depthFunc = 6;
     d->viewport = viewport(s_viewport, 0, 0);
 }
-
-// ---- Vertices ----
 
 inline uint32_t pack(float r, float g, float b, float a)
 {
@@ -290,11 +256,6 @@ inline uint32_t pack(float r, float g, float b, float a)
     return byte(a) << 24 | byte(r) << 16 | byte(g) << 8 | byte(b);
 }
 
-// ---- Lighting ----
-
-// The lights of OpenGL per vertex, four vertices at a time, in the space of the vertices: the modelview matrix turns, moves
-// and perhaps scales evenly, so the lights can be brought to the vertices instead of the other way round. There is no specular
-// term, which the renderer leaves at its default, none.
 struct LightSet
 {
     struct One { float at[3], constant, linear, quadratic, ambient[3], diffuse[3]; bool far, fades; } lights[Lights];
@@ -304,7 +265,6 @@ struct LightSet
     bool        normalize;
 };
 
-// What 0x56ec8b of the renderer does for each surface, lit or not: of the lights of the scene the six that count most there.
 void chooseLights()
 {
     enum : reg32 { Count = 0x5d431c, First = 0x5d4320, Size = 0x30 };
@@ -350,7 +310,7 @@ void chooseLights()
     }
 }
 
-void prepareLights(LightSet& set, const float* m)           // m: modelview
+void prepareLights(LightSet& set, const float* m)
 {
     chooseLights();
     const float square = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], scale = sqrtf(square);
@@ -358,7 +318,7 @@ void prepareLights(LightSet& set, const float* m)           // m: modelview
     set.normalize = s_normalize;
     set.alpha = uint32_t(std::max(0.0f, std::min(1.0f, s_materialDiffuse[3])) * 255.0f + 0.5f) << 24;
     for (int i = 0; i < 3; ++i)
-        set.fixed[i] = 0.2f * s_materialAmbient[i];         // the ambient light of the scene
+        set.fixed[i] = 0.2f * s_materialAmbient[i];
     for (const Light& l : s_lights)
     {
         if (!l.on)
@@ -394,7 +354,7 @@ void prepareLights(LightSet& set, const float* m)           // m: modelview
 
 struct Source { const uint8_t* data; uint32_t stride; };
 
-inline float32x4x3_t gather(const Source& from, uint32_t v, uint32_t count)     // x, y, z of up to four vertices
+inline float32x4x3_t gather(const Source& from, uint32_t v, uint32_t count)
 {
     if (from.stride == 12 && count == 4)
         return vld3q_f32(reinterpret_cast<const float*>(from.data + 12 * v));
@@ -410,7 +370,6 @@ inline uint32x4_t byteOf(float32x4_t v)
     return vcvtq_u32_f32(vmlaq_f32(vdupq_n_f32(0.5f), vminq_f32(vmaxq_f32(v, vdupq_n_f32(0)), vdupq_n_f32(1)), vdupq_n_f32(255.0f)));
 }
 
-// Any thread: positions, lit colours and texture coordinates (0 without any), in the order they go to uncached memory.
 void lightVertices(const LightSet& set, const Source& positions, const Source& normals, const Source& uv, uint32_t count, Vertex* out)
 {
     const float32x4_t zero = vdupq_n_f32(0), small = vdupq_n_f32(1e-12f);
@@ -461,7 +420,6 @@ void lightVertices(const LightSet& set, const Source& positions, const Source& n
                 c[k] = vmlaq_n_f32(c[k], facing, h->diffuse[k]);
         }
         const uint32x4_t colour = vorrq_u32(vorrq_u32(alpha, vshlq_n_u32(byteOf(c[0]), 16)), vorrq_u32(vshlq_n_u32(byteOf(c[1]), 8), byteOf(c[2])));
-        // x y z colour of each vertex.
         const float32x4x2_t xy = vtrnq_f32(p.val[0], p.val[1]), zc = vtrnq_f32(p.val[2], vreinterpretq_f32_u32(colour));
         const float32x4_t rows[4] = { vcombine_f32(vget_low_f32(xy.val[0]), vget_low_f32(zc.val[0])), vcombine_f32(vget_low_f32(xy.val[1]), vget_low_f32(zc.val[1])),
                                       vcombine_f32(vget_high_f32(xy.val[0]), vget_high_f32(zc.val[0])), vcombine_f32(vget_high_f32(xy.val[1]), vget_high_f32(zc.val[1])) };
@@ -473,7 +431,6 @@ void lightVertices(const LightSet& set, const Source& positions, const Source& n
     }
 }
 
-// Texture coordinates the renderer asks OpenGL to make: a sphere map (reflections) or the distance from two planes.
 void generate(Vertex* out, uint32_t count)
 {
     const float* m = s_modelview.top.m;
@@ -483,7 +440,7 @@ void generate(Vertex* out, uint32_t count)
         if (!s_generate[axis])
             continue;
         const uint8_t* position = guest<uint8_t>(s_position.pointer);
-        if (s_generateMode[axis] == 0x2401)                  // GL_OBJECT_LINEAR
+        if (s_generateMode[axis] == 0x2401)
         {
             const float* e = s_plane[axis];
             for (uint32_t v = 0; v < count; ++v, position += positionStride)
@@ -492,7 +449,7 @@ void generate(Vertex* out, uint32_t count)
                 (axis ? out[v].v : out[v].u) = p[0] * e[0] + p[1] * e[1] + p[2] * e[2] + e[3];
             }
         }
-        else if (s_generateMode[axis] == 0x2402)             // GL_SPHERE_MAP
+        else if (s_generateMode[axis] == 0x2402)
         {
             const uint8_t* normals = guest<uint8_t>(s_normal.pointer);
             for (uint32_t v = 0; v < count; ++v, position += positionStride, normals += normalStride)
@@ -517,14 +474,9 @@ void generate(Vertex* out, uint32_t count)
     }
 }
 
-// ---- Models ----
-
-// The arrays of a model stay as they are from loading to the next loading (forgetModels), so what is made of them is kept in
-// memory of the GPU: vertices, and lists of indices. The renderer's struct of the surface it draws is at 0x5d49fc; modelSurface
-// (fastrender.cpp) has marked those of models. Scratch arrays are in the renderer's own data, below the memory for blocks.
 const reg32 Drawn = 0x5d49fc, FirstBlock = 0x700000;
 
-bool ofModel(reg32 surface) { return (*guest<uint32_t>(surface) & (ModelSurface | 6)) == ModelSurface; }     // 2, 4: moves by itself
+bool ofModel(reg32 surface) { return (*guest<uint32_t>(surface) & (ModelSurface | 6)) == ModelSurface; }
 
 struct Kept { reg32 a, b, c; uint32_t count; void* data; };
 const uint32_t KeptSlots = 8192, KeptChunk = 1024 * 1024, KeptMost = 32;
@@ -532,7 +484,6 @@ std::vector<Kept> s_kept;
 std::vector<render::BufferStorage*> s_keptChunks;
 uint32_t s_keptUsed, s_keptCount;
 
-// The place for data under this key, with data null when it has to be made; null when there is no room.
 Kept* kept(reg32 a, reg32 b, reg32 c, uint32_t count, uint32_t bytes, bool* fresh)
 {
     if (s_kept.empty())
@@ -564,14 +515,12 @@ Kept* kept(reg32 a, reg32 b, reg32 c, uint32_t count, uint32_t bytes, bool* fres
     return &k;
 }
 
-// Vertices of lit surfaces and of shadows, which other threads work out from the models: one on each of the cores 2 and 3 begins
-// as soon as there is something, the render thread helps with what is left when it gets the frame, and waits for the last ones.
 struct Job
 {
     Source      positions, normals, uv;
     uint32_t    count;
     void*       out;
-    int         lights;                         // -1: a shadow
+    int         lights;
     float       light[3];
 };
 
@@ -582,14 +531,14 @@ struct Work
     LightSet    sets[MostJobs];
     std::atomic<uint32_t> given{0}, taken{0}, done{0};
     uint32_t    setCount = 0;
-} s_works[4], * s_work = s_works;               // by the frame's index
+} s_works[4], * s_work = s_works;
 std::atomic<Work*> s_current;
 std::atomic<uint32_t> s_idle;
 pf::Semaphore& jobsGiven() { static pf::Semaphore s_given("vertices", 0); return s_given; }
 
 void extrude(const Job& job);
 
-bool doJob(Work& work)                          // false: none left
+bool doJob(Work& work)
 {
     uint32_t i = work.taken.load(std::memory_order_relaxed);
     do
@@ -630,20 +579,20 @@ void beginWork()
                 (new pf::Thread("vertices", &vertexThread, nullptr, 110, 64 * 1024, mask))->start();
     s_started = true;
     s_current = nullptr;
-    s_work = &s_works[s_frame->index % 4];      // long finished: there are three frames at most
+    s_work = &s_works[s_frame->index % 4];
     s_work->given = s_work->taken = s_work->done = 0;
     s_work->setCount = 0;
     if (s_threaded)
         s_current = s_work;
 }
 
-void give(const Job& job)                       // the caller has looked for room
+void give(const Job& job)
 {
     const uint32_t i = s_work->given.load(std::memory_order_relaxed);
     s_work->jobs[i] = job;
     s_work->given.store(i + 1, std::memory_order_release);
     if (!s_current.load(std::memory_order_relaxed))
-        doJob(*s_work);                         // vertex_threads=off: here, to see what it costs
+        doJob(*s_work);
     if (s_idle.load(std::memory_order_relaxed))
         jobsGiven().post();
 }
@@ -660,10 +609,8 @@ void resolve(render::Frame& frame)
 
 Source source(const Array& a, uint32_t packed) { return Source{ guest<uint8_t>(a.pointer), a.stride ? a.stride : packed }; }
 
-// The colours of the vertices that the program multiplies with the texture: the array's where the masks are 1, else the fixed ones.
 struct Tint { float rgb, alpha, fixed[4]; };
 
-// Colours come from the array where the bits of from are set, else from fixed (0xAARRGGBB).
 void copyVertices(Vertex* out, uint32_t count, const Source& positions, const Source& uv, const Source& colours, uint32_t from, uint32_t fixed)
 {
     const uint8_t* p = positions.data, * c = colours.data, * t = uv.data;
@@ -675,7 +622,7 @@ void copyVertices(Vertex* out, uint32_t count, const Source& positions, const So
         uint32_t own = fixed;
         if (c)
         {
-            memcpy(&own, c, 4);                                 // bytes r, g, b, a
+            memcpy(&own, c, 4);
             own = (((own & 0xff00ff00u) | (own & 0xff) << 16 | (own >> 16 & 0xff)) & from) | fixed;
         }
         out->colour = own;
@@ -728,7 +675,7 @@ const Vertex* buildVertices(uint32_t count, bool model, Tint& tint)
     else
     {
         const Source colours = coloured ? source(s_colours, 4) : Source{ nullptr, 0 };
-        uint32_t from = 0xffffffffu, fixed = 0;             // what of the array counts, and what comes instead
+        uint32_t from = 0xffffffffu, fixed = 0;
         if (!coloured)
             fixed = k ? 0xffffffffu : pack(s_colour[0], s_colour[1], s_colour[2], s_colour[3]);
         else if (!k && s_mix.on)
@@ -743,13 +690,9 @@ const Vertex* buildVertices(uint32_t count, bool model, Tint& tint)
     return out;
 }
 
-// ---- Drawing ----
-
 uint8_t blendFactor(uint32_t f) { return f < 2 ? uint8_t(f + 1) : uint8_t(f - 0x300 + 3); }
 uint8_t address(uint32_t wrap) { return wrap == 0x2901 ? render::AddressWrap : render::AddressClamp; }
 
-// A matrix of OpenGL for the device. Depth goes from -1..1 to 0..1, and the device takes pixel centres at integers, where
-// OpenGL has them at halves. Row vectors times rows is the same memory as columns times column vectors.
 Matrix deviceClip(const float* clip)
 {
     const float w[4] = { -1.0f / std::max(1, s_viewport[2]), 1.0f / std::max(1, s_viewport[3]), 0.5f, 0 }, own[4] = { 1, 1, 0.5f, 1 };
@@ -783,7 +726,7 @@ uint32_t vertexConstants(const Matrix& clip, const Matrix& texture, const Tint& 
     memcpy(c.wvp, clip.m, sizeof(c.wvp));
     memset(c.screen, 0, sizeof(c.screen));
     memcpy(c.texMatrix, texture.m, sizeof(c.texMatrix));
-    memset(c.texPad, 0, sizeof(c.texPad));                  // the input's missing components come as 0 and 1: (u, v, 0, 1)
+    memset(c.texPad, 0, sizeof(c.texPad));
     for (int i = 0; i < 4; ++i)
     {
         const float mask = i < 3 ? tint.rgb : tint.alpha;
@@ -798,7 +741,7 @@ uint32_t vertexConstants(const Matrix& clip, const Matrix& texture, const Tint& 
     return s_lastOffset = offset;
 }
 
-uint32_t fragmentConstants(uint32_t func, float reference)      // of the alpha test, 0x207: none
+uint32_t fragmentConstants(uint32_t func, float reference)
 {
     struct Known { uint32_t frame, func; float reference; uint32_t offset; };
     static Known s_known[4];
@@ -815,10 +758,10 @@ uint32_t fragmentConstants(uint32_t func, float reference)      // of the alpha 
     for (int i = 0; i < 4; ++i)
         p.textureMask[i] = p.scale[i] = 1.0f;
     const float step = 0.5f / 255;
-    if (func == 0x204) p.alphaTest[0] = 1, p.alphaTest[1] = reference + step;           // greater
-    else if (func == 0x206) p.alphaTest[0] = 1, p.alphaTest[1] = reference;             // greater or equal
-    else if (func == 0x201) p.alphaTest[0] = -1, p.alphaTest[1] = -reference + step;    // less
-    else if (func == 0x203) p.alphaTest[0] = -1, p.alphaTest[1] = -reference;           // less or equal
+    if (func == 0x204) p.alphaTest[0] = 1, p.alphaTest[1] = reference + step;
+    else if (func == 0x206) p.alphaTest[0] = 1, p.alphaTest[1] = reference;
+    else if (func == 0x201) p.alphaTest[0] = -1, p.alphaTest[1] = -reference + step;
+    else if (func == 0x203) p.alphaTest[0] = -1, p.alphaTest[1] = -reference;
     else if (func != 0x207) LOG_ONCE("opengl: alpha test 0x%x is not done", unsigned(func));
     s_known[s_next++ % 4] = Known{ s_frame->index, func, reference, offset };
     return offset;
@@ -850,12 +793,6 @@ void bind(render::DrawCall* d, int unit, const Texture& t)
     sampler.mip = t.minFilter < 0x2700 || t.levels < 2 ? render::MipNone : t.minFilter & 2 ? render::MipLinear : render::MipPoint;
 }
 
-// A pass "tex cubemap, texsrc reflectionmap, alphasrc dot3 1.0 0.2, blendfunc blend", which all 70 materials with a cube map
-// have: the colour of the reflection over what is there, the weight 1 at the edges and 0.2 where the surface faces the eye,
-// times the alpha of the map. The map's colours have been multiplied with its alpha (image); what is there is dimmed by the
-// mean of the alpha, as the program does not look at it.
-// The car program makes 2 * d.rgb + 2 * d.a * (specular + 2 * cube * 2 * minimum), with d the first texture (white here) times
-// its own light: no light but an alpha of half the weight, and a minimum of a quarter, give weight * cube.
 struct Reflected { float position[3], normal[3], uv[2]; };
 
 const void* reflectedVertices(reg32 positions, uint32_t positionStride, reg32 normals, uint32_t normalStride, uint32_t count, bool model)
@@ -876,7 +813,7 @@ const void* reflectedVertices(reg32 positions, uint32_t positionStride, reg32 no
 
 struct Offsets { uint32_t vertex, fragment; };
 
-Offsets reflectionConstants(const Matrix& clip, const float* turning, const float* m, const Texture& cube)     // m: modelview
+Offsets reflectionConstants(const Matrix& clip, const float* turning, const float* m, const Texture& cube)
 {
     Offsets to = { render::NoConstants, render::NoConstants };
     float* vertexMemory = render::allocateConstants(*s_frame, sizeof(render::CarVertexConstants) / 4, &to.vertex);
@@ -890,8 +827,8 @@ Offsets reflectionConstants(const Matrix& clip, const float* turning, const floa
     memcpy(modelview.m, m, 64);
     turn = multiply(turn, modelview);
     memcpy(c.wvp, clip.m, sizeof(c.wvp));
-    memcpy(c.worldView, turn.m, sizeof(c.worldView));       // turns the reflected ray into the directions of the cube map
-    for (int i = 0; i < 3; ++i)                             // the eye in the space of the vertices; the matrix only turns and moves
+    memcpy(c.worldView, turn.m, sizeof(c.worldView));
+    for (int i = 0; i < 3; ++i)
         c.localEyePos[i] = -(m[4 * i] * m[12] + m[4 * i + 1] * m[13] + m[4 * i + 2] * m[14]);
     const float strength = std::max(0.01f, cube.strength);
     c.diffuseMin[3] = strength;
@@ -912,17 +849,16 @@ void reflect(render::DrawCall* d, const void* vertices, const Offsets& constants
     bind(d, 1, cube);
     d->state.alphaTest = 0;
     d->state.blendEnable = 1;
-    d->state.srcBlend = 2;                                  // one: the program has multiplied with the weight already
+    d->state.srcBlend = 2;
     d->state.dstBlend = 6;
     d->vertexConstants = constants.vertex;
     d->fragmentConstants = constants.fragment;
     d->vertices = vertices;
 }
 
-// Any thread: the vertices of a part, those that face away from the light pushed 20 metres along its rays.
 void extrude(const Job& job)
 {
-    const float Back = 20.0f, Front = 0.1f;                 // r_shadowoffsetback, r_shadowoffsetfront
+    const float Back = 20.0f, Front = 0.1f;
     const float32x4_t back = vdupq_n_f32(Back), front = vdupq_n_f32(Front);
     const float* position = reinterpret_cast<const float*>(job.positions.data), * normal = reinterpret_cast<const float*>(job.normals.data);
     float* out = static_cast<float*>(job.out);
@@ -951,14 +887,10 @@ void extrude(const Job& job)
     }
 }
 
-// What 0x57237d of the renderer does for one part of a car: push the side away from the light along its rays and count where
-// the resulting body is behind the picture's surface. The bodies have some 10,000 vertices per car, so the original took most
-// of the frame, also for cars behind a hill. Here only those near the camera have a shadow.
-// False: not a plain part, the original has to do it.
 bool shadow(App* app, x86::CPU& cpu)
 {
     enum : reg32 { Part = 0x5d4920, Light = 0x5d4330, ToObject = 0x5d4280 };
-    struct Surface { uint32_t flags, vertices, indices, unused; reg32 positions, normals; } part;      // of 0x37 words
+    struct Surface { uint32_t flags, vertices, indices, unused; reg32 positions, normals; } part;
     static_assert(sizeof(Surface) == 24, "surface");
     const float Reach = 40.0f;
     memcpy(&part, guest<uint8_t>(Part), sizeof(part));
@@ -998,7 +930,7 @@ bool shadow(App* app, x86::CPU& cpu)
         d->state.colorMask = 0;
         d->state.depthEnable = 1;
         d->state.depthFunc = CmpGreater;
-        d->state.cullMode = side ? 2 : 3;                   // first the far sides, then the near ones
+        d->state.cullMode = side ? 2 : 3;
         d->state.stencil = side ? render::StencilDown : render::StencilUp;
         d->vertexConstants = vertexMemory;
         d->fragmentConstants = fragmentMemory;
@@ -1019,7 +951,6 @@ void stencil(render::DrawCall* d)
 {
     if (!s_stencilTest)
         return;
-    // Increase and decrease, with and without wrapping. The value the count starts from does not matter here.
     d->state.stencil = s_stencilPass == 0x1e02 || s_stencilPass == 0x8507 ? render::StencilUp : s_stencilPass == 0x1e03 || s_stencilPass == 0x8508 ? render::StencilDown
                      : s_stencilFunc == 0x205 ? render::StencilMarked : render::StencilOff;
     s_stencilUsed |= s_stencilPass != 0x1e00;
@@ -1108,14 +1039,11 @@ void draw(App* app, x86::CPU& cpu, uint32_t mode, uint32_t vertices, uint32_t co
     s_counters.vertices += vertices;
 }
 
-// ---- Surfaces of the renderer (surfaces.cpp) ----
-
-// Constants that the surfaces of one object share in a frame: for colours from the vertices, for white, and for reflections.
 struct Placed { uint32_t frame; uint32_t vertex[2]; Offsets reflection; const Texture* cube; };
 const uint32_t MostPlaces = 2048;
 Placed s_placed[MostPlaces];
 
-std::vector<Texture*> s_numbered;               // some of s_textures, by number
+std::vector<Texture*> s_numbered;
 
 Texture* textureOf(uint32_t number)
 {
@@ -1180,8 +1108,6 @@ const Vertex* colouredVertices(const Surface& s, const Pass& p, Tint& tint)
     return out;
 }
 
-// ---- Textures ----
-
 bool create(Texture& t, pf::texture::Format format, uint32_t width, uint32_t height, uint32_t levels, bool cube)
 {
     if (t.storage && t.width == width && t.height == height && t.levels == levels && t.storage->desc.format == format)
@@ -1206,10 +1132,8 @@ bool create(Texture& t, pf::texture::Format format, uint32_t width, uint32_t hei
     return true;
 }
 
-// Textures whose pictures other threads make (pictures.h). Who draws with one settles it first; the others are settled
-// when they are ready, at the next picture or frame.
 std::vector<uint32_t> s_pending;
-const port::pictures::Request* s_expected;      // the next glTexImage2D stands for this picture
+const port::pictures::Request* s_expected;
 
 void settle(Texture& t)
 {
@@ -1225,7 +1149,7 @@ void settle(Texture& t)
         const pf::texture::Format format = !p->compressed ? pf::texture::FormatARGB8888 : p->alpha ? pf::texture::FormatBC2 : pf::texture::FormatBC1;
         t.alpha = p->alpha;
         uint32_t bytes = 0;
-        if (p->storage)                                 // already in GPU memory
+        if (p->storage)
         {
             if (t.storage)
             {
@@ -1333,7 +1257,6 @@ void image(uint32_t target, uint32_t level, uint32_t width, uint32_t height, uin
         if (t.minFilter >= 0x2700)
             while ((width | height) >> levels)
                 ++levels;
-        // Pictures of the menus and the display have no smaller copies; those stay as they are.
         const bool small = cube || levels == 1 || width < 8 || height < 8, alpha = lowest < 255;
         const pf::texture::Format wanted = small ? pf::texture::FormatARGB8888 : alpha ? pf::texture::FormatBC2 : pf::texture::FormatBC1;
         t.alpha = alpha;
@@ -1393,15 +1316,13 @@ Array* array(uint32_t which)
          : which == GL_TEXTURE_COORD_ARRAY ? &s_coordinates : &s_other;
 }
 
-double number(App* app, x86::CPU& cpu, int at)      // the double on the stack at this argument word
+double number(App* app, x86::CPU& cpu, int at)
 {
     RC_USE(app);
     double d;
     memcpy(&d, win32::g_guestBase + cpu.esp + 4 + 4 * at, 8);
     return d;
 }
-
-// ---- The functions (stdcall) ----
 
 void glAlphaFunc(GL_ARGS, uint32_t func, float reference) { GL_UNUSED; s_alphaFunc = func; s_alphaReference = reference; }
 void glBindTexture(GL_ARGS, uint32_t target, uint32_t id) { GL_UNUSED; (target == GL_TEXTURE_2D ? s_bound : s_cube) = id ? &s_textures[id] : nullptr; }
@@ -1457,7 +1378,6 @@ void glDisable(GL_ARGS, uint32_t cap) { GL_UNUSED; *capability(cap) = false; }
 void glEnableClientState(GL_ARGS, uint32_t which) { GL_UNUSED; array(which)->on = true; }
 void glDisableClientState(GL_ARGS, uint32_t which) { GL_UNUSED; array(which)->on = false; }
 void glDrawElements(GL_ARGS, uint32_t mode, uint32_t count, uint32_t type, reg32 indices) { draw(app, cpu, mode, 0, count, type, indices); }
-// The renderer passes the number of vertices as the last one, so one more than there are is never read here.
 void glDrawRangeElements(GL_ARGS, uint32_t mode, uint32_t, uint32_t end, uint32_t count, uint32_t type, reg32 indices) { draw(app, cpu, mode, end, count, type, indices); }
 void glFogfv(GL_ARGS, uint32_t, const float* v)
 {
@@ -1478,7 +1398,7 @@ void glGetIntegerv(GL_ARGS, uint32_t name, uint32_t* out)
 reg32 glGetString(GL_ARGS, uint32_t name)
 {
     GL_UNUSED;
-    const char* const texts[4] = { "Vita", "GXM", "1.2", "GL_ARB_texture_cube_map GL_EXT_stencil_wrap" };     // vendor, renderer, version, extensions
+    const char* const texts[4] = { "Vita", "GXM", "1.2", "GL_ARB_texture_cube_map GL_EXT_stencil_wrap" };
     const uint32_t i = name - 0x1f00;
     if (i > 3)
         return 0;
@@ -1587,7 +1507,6 @@ uint32_t wglMakeCurrent(GL_ARGS, reg32, reg32) { GL_UNUSED; return 1; }
 uint32_t wglSwapIntervalEXT(GL_ARGS, uint32_t interval) { GL_UNUSED; s_swapInterval = interval; return 1; }
 uint32_t wglGetSwapIntervalEXT(GL_ARGS) { GL_UNUSED; return s_swapInterval; }
 
-// Calls that change nothing here.
 template<int Words> void nothing(App*, x86::CPU& cpu) { cpu.eax = 0; cpu.esp += 4 + 4 * Words; }
 
 win32::Library* s_library;
@@ -1599,7 +1518,7 @@ void install(win32::WinApplication* app)
 {
     s_mainThread = pf::Thread::currentId();
     s_timed = pf::Config::getBool("timing_log", false);
-    s_library = new win32::Library("opengl32.dll");         // for the life of the process
+    s_library = new win32::Library("opengl32.dll");
 #define GL_FUNCTION(name) s_library->registerSymbol(#name, &win32::Wrapper<decltype(&name), &name>::stdcall)
     GL_FUNCTION(glAlphaFunc); GL_FUNCTION(glBindTexture); GL_FUNCTION(glBlendFunc); GL_FUNCTION(glClear); GL_FUNCTION(glStencilFunc); GL_FUNCTION(glStencilOp); GL_FUNCTION(glClearColor);
     GL_FUNCTION(glColor3f); GL_FUNCTION(glColor4f); GL_FUNCTION(glColorMask); GL_FUNCTION(glColorPointer); GL_FUNCTION(glCullFace);
@@ -1641,7 +1560,7 @@ void install(win32::WinApplication* app)
     layout.elements[1] = render::VertexElement{ render::UsageNormal, render::TypeFloat3, 12 };
     layout.elements[2] = render::VertexElement{ render::UsageTex0, render::TypeFloat2, 24 };
     s_reflectLayout = render::registerLayout(layout);
-    layout.stride = 12;                                     // the colour and the texture coordinates do not matter there
+    layout.stride = 12;
     layout.elements[1] = render::VertexElement{ render::UsageColor, render::TypeColor, 0 };
     layout.elements[2] = render::VertexElement{ render::UsageTex0, render::TypeFloat2, 0 };
     s_shadowLayout = render::registerLayout(layout);
@@ -1790,7 +1709,7 @@ void drawSurface(win32::WinApplication* app, x86::CPU& cpu, const Surface& s, co
             pf::logInfo("surface %u: %u indices, %u vertices at %x, texture %u %s, place %u, model %d, reflection %d, lit %d, colours %d%d, blend %d %x %x, alpha test %d, depth %d %d, fixed %.2f %.2f %.2f %.2f", unsigned(s_frame->drawCount - 1), unsigned(s.count), unsigned(s.vertices),
                         unsigned(s.positions), unsigned(p->texture), textured ? "on" : "none", unsigned(s.place), s.model, p->reflection, p->lit, p->rgb, p->alpha, p->blend, unsigned(p->source), unsigned(p->target), p->alphaTest, s_depthTest, p->depthWrite,
                         double(p->fixed[0]), double(p->fixed[1]), double(p->fixed[2]), double(p->fixed[3]));
-        if (s_dumping && s.vertices == 4)               // a picture of the menus or instruments: its corners
+        if (s_dumping && s.vertices == 4)
         {
             const float* xyz = guest<const float>(s.positions);
             const float* uv = p->coordinates ? guest<const float>(p->coordinates) : nullptr;
@@ -1858,7 +1777,6 @@ void swap()
     ++s_counted;
     gpu().limitFramesAhead(1);
     s_left = pf::perf::now();
-    // Every five seconds, with timing_log=on: what the frames were made of.
     static const bool s_log = pf::Config::getBool("timing_log", false);
     static uint32_t s_since = pf::perf::now();
     const uint32_t time = pf::perf::now() - s_since;
@@ -1898,9 +1816,9 @@ void sub_57237d_guest(win32::WinApplication* app, x86::CPU& cpu);
 
 namespace native
 {
-void sub_57237d(win32::WinApplication* app, x86::CPU& cpu)      // the shadow of one part of a car
+void sub_57237d(win32::WinApplication* app, x86::CPU& cpu)
 {
-    static const bool s_translated = pf::Config::getBool("translated", false);     // to compare
+    static const bool s_translated = pf::Config::getBool("translated", false);
     if (!s_translated && gl::shadow(app, cpu))
         cpu.esp += 4;
     else

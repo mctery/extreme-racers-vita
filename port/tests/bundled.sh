@@ -1,8 +1,4 @@
 #!/bin/zsh
-# bundled.sh: the game's files only in the installer (app0:ExtremeRacers/), as on a Vita whose installer was built with them and
-# whose ux0:data/ExtremeRacers/ holds nothing yet. In ../emu2: its data folder is put aside meanwhile and comes back afterwards.
-# A short race and back to the menu (1 minute). The settings that the game saves have to land in the data folder, and nothing
-# in the installer's folder may change.
 cd "${0:A:h}/.."; R="${0:A:h:h:h}"; E=$R/emu2/portable/fs/ux0; A=$E/app/ERACERS01; D=$E/data/ExtremeRacers; G=$R/releases/ExtremeRacers
 [ -e $D.keep ] && { echo "$D.keep is there: an earlier run did not finish"; exit 1; }
 mv $D $D.keep && mkdir -p $D && rm -rf $A/ExtremeRacers && cp -R $G $A/ExtremeRacers || exit 1

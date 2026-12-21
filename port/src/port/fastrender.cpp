@@ -1,6 +1,3 @@
-// Functions of rendererx86.dll, and one of cgamex86.dll, written natively, with NEON where it helps: the ones that took most of a
-// frame on the Vita (scripts/replay.py) and put the surfaces together that are drawn in surfaces.cpp. Each does what the
-// translated one does.
 #include "native.h"
 #include "neon.h"
 #include "opengl.h"
@@ -36,15 +33,11 @@ void sub_56972d(App* app, x86::CPU& cpu);
 namespace
 {
 
-// ---- Matrices ------------------------------------------------------------------------------------------------------
-
-// The matrices of the surface being set up, and the list of those of this frame.
 enum : reg32 { World = 0x5d4180, View = 0x5d41c0, Projection = 0x5d4200, ModelView = 0x5d4240, Clip = 0x5d42c0, MatrixCount = 0x5b7aac, MatrixRoom = 0x5b7aa8, Matrices = 0x5b7ab0, MatrixSize = 0xc0 };
 const reg32 Tolerance = 0x590164;
 
 inline bool close(const float* a, const float* b, float tolerance)
 {
-    // Those of two objects mostly differ in the place.
     if (!(fabsf(a[12] - b[12]) < tolerance) || !(fabsf(a[13] - b[13]) < tolerance) || !(fabsf(a[14] - b[14]) < tolerance))
         return false;
     const float32x4_t d0 = vabdq_f32(vld1q_f32(a), vld1q_f32(b)), d1 = vabdq_f32(vld1q_f32(a + 4), vld1q_f32(b + 4)),
@@ -58,7 +51,6 @@ inline void copy16(const float* from, float* to)
     vst1q_f32(to, a.val[0]), vst1q_f32(to + 4, a.val[1]), vst1q_f32(to + 8, b.val[0]), vst1q_f32(to + 12, b.val[1]);
 }
 
-// 0x564c64: what undoes a matrix that turns, scales and moves.
 void invert(const float* m, float* out)
 {
     float r[16];
@@ -76,8 +68,6 @@ void invert(const float* m, float* out)
     copy16(r, out);
 }
 
-// The number of the current matrix in the list of the frame, where it is added when it is new. The original compares with
-// every matrix of the list and allows small differences; here equal ones are found by their bits.
 reg32 findMatrix(App* app, x86::CPU& cpu)
 {
     struct Found { uint32_t round; reg32 number; };
@@ -87,7 +77,7 @@ reg32 findMatrix(App* app, x86::CPU& cpu)
     const float* own = at<float>(ModelView);
     const reg32 count = word(MatrixCount);
     if (!count)
-        ++s_round;                                              // the list has been emptied
+        ++s_round;
     uint32_t bits[16];
     memcpy(bits, own, 64);
     uint32_t slot = (bits[12] * 2654435761u ^ bits[13] * 2246822519u ^ bits[14] * 3266489917u ^ bits[0] * 668265263u) >> 21;
@@ -106,16 +96,15 @@ reg32 findMatrix(App* app, x86::CPU& cpu)
     return count;
 }
 
-inline float32x4_t transform(const float* m, float x, float y, float z, float w)     // x, y, z, w times the rows of m
+inline float32x4_t transform(const float* m, float x, float y, float z, float w)
 {
     return vmlaq_n_f32(vmlaq_n_f32(vmlaq_n_f32(vmulq_n_f32(vld1q_f32(m), x), vld1q_f32(m + 4), y), vld1q_f32(m + 8), z), vld1q_f32(m + 12), w);
 }
 
-// Whether all of eight points are on the outer side of one of the six planes of the picture, for each plane a bit.
 struct Corners { float32x4_t x[2], y[2], z[2]; };
 uint32_t outside(const float* m, const Corners& c)
 {
-    float32x4_t least[3], most[3];                                              // of component + w and component - w
+    float32x4_t least[3], most[3];
     for (int half = 0; half < 2; ++half)
     {
         float32x4_t clip[4];
@@ -124,8 +113,8 @@ uint32_t outside(const float* m, const Corners& c)
         for (int k = 0; k < 3; ++k)
         {
             const float32x4_t above = vsubq_f32(clip[k], clip[3]), below = vaddq_f32(clip[k], clip[3]);
-            least[k] = half ? vminq_f32(least[k], above) : above;               // all greater than w: the least is positive
-            most[k] = half ? vmaxq_f32(most[k], below) : below;                 // all less than -w: the most is negative
+            least[k] = half ? vminq_f32(least[k], above) : above;
+            most[k] = half ? vmaxq_f32(most[k], below) : below;
         }
     }
     uint32_t planes = 0;
@@ -138,10 +127,9 @@ uint32_t outside(const float* m, const Corners& c)
     return planes;
 }
 
-// The same without the bits, by the middle and the size of the box.
 inline bool boxOutside(const float* m, const float* low, const float* high)
 {
-    const float32x4_t w = vsetq_lane_f32(0, vdupq_n_f32(1), 3);                 // the differences below have no fourth plane
+    const float32x4_t w = vsetq_lane_f32(0, vdupq_n_f32(1), 3);
     const float32x4_t x = vld1q_f32(m), y = vld1q_f32(m + 4), z = vld1q_f32(m + 8), o = vld1q_f32(m + 12);
     const float32x4_t xw = vdupq_n_f32(m[3]), yw = vdupq_n_f32(m[7]), zw = vdupq_n_f32(m[11]), ow = vdupq_n_f32(m[15]);
     const float cx = (low[0] + high[0]) * 0.5f, cy = (low[1] + high[1]) * 0.5f, cz = (low[2] + high[2]) * 0.5f;
@@ -163,18 +151,14 @@ Corners cornersOf(const float* low, const float* high)
     return Corners{ { x, x }, { y, y }, { vdupq_n_f32(low[2]), vdupq_n_f32(high[2]) } };
 }
 
-// ---- Surfaces ------------------------------------------------------------------------------------------------------
-
 enum : reg32 { ListCount = 0x5b7ac8, ListRoom = 0x5b7acc, List = 0x5b7ad0, Replaced = 0x5d4ad8, SwapCount = 0x5b7ab8, Swaps = 0x5b7ac0, Materials = 0x622b80 };
 
-reg32 orderOf(reg32 material)       // 0x57252f
+reg32 orderOf(reg32 material)
 {
     const reg32 m = material >= 1 && material < 0x400 ? word(Materials + 4 * material) : 0;
     return m ? word(m + 0x8c) : 8;
 }
 
-// 0x56cbec with 0x56fd9b: a surface of a model goes to the list of the frame. All surfaces of an object have one matrix, the
-// current one; its number is None before the first of them.
 const reg32 None = 0xffffffff;
 
 void addSurface(App* app, x86::CPU& cpu, const reg32* from, const reg32* thing, reg32 kind, reg32& matrix)
@@ -189,7 +173,7 @@ void addSurface(App* app, x86::CPU& cpu, const reg32* from, const reg32* thing, 
             return;
     }
     reg32* to = at<reg32>(entry);
-    const int sets = std::min(int(from[0xd]), 8);               // of texture coordinates
+    const int sets = std::min(int(from[0xd]), 8);
     to[0] = (thing[1] & 0xffffff00) | kind | gl::ModelSurface;
     to[1] = from[0xb], to[2] = from[0xc], to[3] = from[0xd], to[4] = from[0x10], to[5] = from[0x11];
     for (int i = 0; i < 8; ++i)
@@ -201,7 +185,7 @@ void addSurface(App* app, x86::CPU& cpu, const reg32* from, const reg32* thing, 
     to[29] = from[0x28], to[30] = from[0x29], to[31] = from[0x2a];
     to[32] = thing[16], to[33] = thing[17], to[34] = thing[18];
     to[35] = from[0x1d], to[36] = from[0x1c];
-    memcpy(to + 37, from + 1, 40);                              // the box, the centre and the radius
+    memcpy(to + 37, from + 1, 40);
     memcpy(to + 47, thing + 19, 32);
     reg32 material = word(Replaced) ? word(Replaced) : from[0];
     for (reg32 i = 0, n = word(SwapCount), at = word(Swaps); int(i) < int(n); ++i)
@@ -217,14 +201,11 @@ void addSurface(App* app, x86::CPU& cpu, const reg32* from, const reg32* thing, 
     to[0x39] = matrix;
 }
 
-// ---- Objects and the world -----------------------------------------------------------------------------------------
-
 enum : reg32 { Models = 0x5a4680, ModelCount = 0x5a4684, ModelSize = 0x84, ModelData = 0x80, ShadowsOn = 0x623ba8, StencilBits = 0x623d0c, OneLevel = 0x623bcc, LevelOffset = 0x623bd0 };
 enum : reg32 { Shadow = 0x100 };
 
 inline reg32 modelOf(reg32 number) { return int(number) > 0 && number < word(ModelCount) ? word(word(Models) + number * ModelSize + ModelData) : 0; }
 
-// 0x56cb14: a model has versions for different distances.
 reg32 levelOf(const reg32* model)
 {
     const int count = int(model[1]);
@@ -247,7 +228,6 @@ reg32 levelOf(const reg32* model)
     return model[2] + reg32(std::min(chosen, count - 1)) * 0x24;
 }
 
-// 0x56cd66: the surfaces of an object with the current matrices go to the list. The object: a guest's address, with its poses.
 void addModel(App* app, x86::CPU& cpu, reg32 object, int poses, reg32 firstPose)
 {
     reg32* thing = at<reg32>(object);
@@ -268,7 +248,7 @@ void addModel(App* app, x86::CPU& cpu, reg32 object, int poses, reg32 firstPose)
     reg32 kind = 1;
     if (poses > 0)
         kind = call(app, cpu, &sub_56a618, { address, object, firstPose, reg32(poses) });
-    else if (thing[16] || thing[17] || thing[18] || word(model[11] + 8))            // it moves by itself
+    else if (thing[16] || thing[17] || thing[18] || word(model[11] + 8))
         kind = call(app, cpu, &sub_56a429, { address, version, object });
     reg32 matrix = None;
     thing[1] = flags & ~Shadow;
@@ -286,7 +266,6 @@ void addModel(App* app, x86::CPU& cpu, reg32 object, int poses, reg32 firstPose)
 
 }
 
-// For surfaces.cpp
 bool mayBeSeen(const float* clip, const float* low, const float* high) { return !boxOutside(clip, low, high); }
 
 void multiply(const float* a, const float* b, float* out) { product(a, b, out); }
@@ -294,7 +273,7 @@ void multiply(const float* a, const float* b, float* out) { product(a, b, out); 
 namespace native
 {
 
-void sub_564981(App* app, x86::CPU& cpu)        // are two matrices the same
+void sub_564981(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_564981)
     cpu.eax = close(pointer<float>(cpu, 0), pointer<float>(cpu, 1), *at<float>(Tolerance));
@@ -308,14 +287,14 @@ void sub_56ebb7(App* app, x86::CPU& cpu)
     leave(cpu);
 }
 
-void sub_564e70(App* app, x86::CPU& cpu)        // a product of matrices
+void sub_564e70(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_564e70)
     multiply(pointer<float>(cpu, 0), pointer<float>(cpu, 1), pointer<float>(cpu, 2));
     leave(cpu);
 }
 
-void sub_564f37(App* app, x86::CPU& cpu)        // a matrix and x, y, z, w
+void sub_564f37(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_564f37)
     const float* v = pointer<float>(cpu, 1);
@@ -323,7 +302,7 @@ void sub_564f37(App* app, x86::CPU& cpu)        // a matrix and x, y, z, w
     leave(cpu);
 }
 
-void sub_564fc5(App* app, x86::CPU& cpu)        // a matrix and a point
+void sub_564fc5(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_564fc5)
     const float* v = pointer<float>(cpu, 1);
@@ -334,21 +313,21 @@ void sub_564fc5(App* app, x86::CPU& cpu)        // a matrix and a point
     leave(cpu);
 }
 
-void sub_564968(App* app, x86::CPU& cpu)        // copies a matrix
+void sub_564968(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_564968)
     copy16(pointer<float>(cpu, 0), pointer<float>(cpu, 1));
     leave(cpu);
 }
 
-void sub_565701(App* app, x86::CPU& cpu)        // may a box be in the picture: matrix, lower and upper corner
+void sub_565701(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_565701)
     cpu.eax = !boxOutside(pointer<float>(cpu, 0), pointer<float>(cpu, 1), pointer<float>(cpu, 2));
     leave(cpu);
 }
 
-void sub_56582d(App* app, x86::CPU& cpu)        // may the shadow of a box: light, its reach, matrix, lower and upper corner
+void sub_56582d(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_56582d)
     const float* light = pointer<float>(cpu, 0), * m = pointer<float>(cpu, 2);
@@ -394,8 +373,6 @@ void sub_56cd66(App* app, x86::CPU& cpu)
     leave(cpu);
 }
 
-// The world is cut into segments along the track. Those that can be seen from the segment of the camera, and lie in the picture,
-// give their models and lights.
 void sub_576652(App* app, x86::CPU& cpu)
 {
     enum : reg32 { Count = 0x5d3bf4, First = 0x5d3bfc, Here = 0x623d38 };
@@ -411,7 +388,6 @@ void sub_576652(App* app, x86::CPU& cpu)
     }
     const Segment* segments = at<Segment>(word(First));
     const float* eye = at<float>(view + 0x18);
-    // Where segments meet there are several: the one nearest to that of the last frame, along the track.
     const int last = int(word(Here));
     int here = 0, least = 3000;
     for (int i = 0; i < count; ++i)
@@ -428,7 +404,7 @@ void sub_576652(App* app, x86::CPU& cpu)
     const uint8_t* visible = segments[here].visible ? at<uint8_t>(segments[here].visible) : nullptr;
     float clip[16];
     multiply(at<float>(Projection), at<float>(View), clip);
-    static const reg32 s_object = win32::heap::allocate(0x80, true);            // 0x6c bytes of it
+    static const reg32 s_object = win32::heap::allocate(0x80, true);
     for (int i = 0; i < count; ++i)
     {
         const Segment& s = segments[i];
@@ -441,7 +417,7 @@ void sub_576652(App* app, x86::CPU& cpu)
             if (word(m + 0x48))
             {
                 cpu.ecx = World;
-                call(app, cpu, &sub_57657a, { m, World });      // it moves
+                call(app, cpu, &sub_57657a, { m, World });
             }
             multiply(at<float>(View), at<float>(World), at<float>(ModelView));
             multiply(at<float>(Projection), at<float>(ModelView), at<float>(Clip));
@@ -456,7 +432,7 @@ void sub_576652(App* app, x86::CPU& cpu)
     leave(cpu);
 }
 
-void sub_56ec8b(App* app, x86::CPU& cpu)        // the lights of a surface
+void sub_56ec8b(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_56ec8b)
     const float* surface = pointer<float>(cpu, 0);
@@ -466,8 +442,6 @@ void sub_56ec8b(App* app, x86::CPU& cpu)        // the lights of a surface
     leave(cpu);
 }
 
-// Colours of the vertices for a pass of a material. The original writes them to an array, also where they are the model's own
-// or one colour; for the reflections of the cars it works out weights that gl::reflect makes by itself.
 void sub_57157e(App* app, x86::CPU& cpu)
 {
     enum : reg32 { Count = 0x5d4924, Own = 0x5d4958, Normals = 0x5d4a10, Scratch = 0x5e0adc, Used = 0x5d4a34, UsedBuffer = 0x5d4a70, Special = 0x5d4a44 };
@@ -503,7 +477,7 @@ void sub_57157e(App* app, x86::CPU& cpu)
         word(UsedBuffer) = 0;
         call(app, cpu, &sub_562180, { 0x8076 });
     }
-    else                                                        // the original for one vertex gives the colour that changes with the time
+    else
     {
         word(Count) = 1;
         call(app, cpu, &sub_57157e_guest, { pass });
@@ -516,14 +490,13 @@ void sub_57157e(App* app, x86::CPU& cpu)
     leave(cpu);
 }
 
-void sub_58668d(App* app, x86::CPU& cpu)        // qsort
+void sub_58668d(App* app, x86::CPU& cpu)
 {
     if (translated() || argument(cpu, 3) != 0x56ee7a || argument(cpu, 2) != 4)
     {
         sub_58668d_guest(app, cpu);
         return;
     }
-    // The surfaces of a frame by material.
     struct Item { int32_t order; uint32_t place; reg32 surface; };
     static std::vector<Item> s_items;
     reg32* list = pointer<reg32>(cpu, 0);
@@ -537,7 +510,7 @@ void sub_58668d(App* app, x86::CPU& cpu)        // qsort
     leave(cpu);
 }
 
-void sub_5859c0(App* app, x86::CPU& cpu)        // memset
+void sub_5859c0(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_5859c0)
     cpu.eax = argument(cpu, 0);
@@ -545,7 +518,7 @@ void sub_5859c0(App* app, x86::CPU& cpu)        // memset
     leave(cpu);
 }
 
-void sub_585680(App* app, x86::CPU& cpu)        // memcpy, for pieces that overlap too
+void sub_585680(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_585680)
     cpu.eax = argument(cpu, 0);
@@ -553,16 +526,14 @@ void sub_585680(App* app, x86::CPU& cpu)        // memcpy, for pieces that overl
     leave(cpu);
 }
 
-void sub_56baec(App* app, x86::CPU& cpu)        // loads the vertices of a model
+void sub_56baec(App* app, x86::CPU& cpu)
 {
     gl::forgetModels();
     sub_56baec_guest(app, cpu);
 }
 
-// ---- Particles: smoke, sparks, water ----
-
-struct Particle { int32_t age; float at[3], speed[3]; };        // ages in ms; 0: not there
-struct Kind                                     // what the particles of a cloud have in common, from 0x108
+struct Particle { int32_t age; float at[3], speed[3]; };
+struct Kind
 {
     int32_t perSecond, lasts, shape;
     float   extent[4];
@@ -570,7 +541,7 @@ struct Kind                                     // what the particles of a cloud
     uint32_t unused[2];
     float   pull[3], direction[3], spread, speeds[2], drag, turn;
     int32_t life;
-    float   size, growth, tail;                 // tail: at most as many seconds long
+    float   size, growth, tail;
     uint8_t colour[4];
     int32_t coloursFade, alphaFades, streaks;
 };
@@ -586,7 +557,7 @@ struct Cloud
 };
 static_assert(sizeof(Kind) == 0x180 - 0x108 && sizeof(Cloud) == 0x6c && sizeof(Particle) == 0x1c, "the game's structures");
 
-void sub_56df2f(App* app, x86::CPU& cpu)        // moves a cloud: ms that have passed, where it is now and whether it is off
+void sub_56df2f(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_56df2f)
     static const reg32 s_next = win32::heap::allocate(16, true);
@@ -636,7 +607,7 @@ void sub_56df2f(App* app, x86::CPU& cpu)        // moves a cloud: ms that have p
     leave(cpu);
 }
 
-void sub_56e123(App* app, x86::CPU& cpu)        // the colours of a cloud's corners, which fade with the age
+void sub_56e123(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_56e123)
     const Cloud& c = *pointer<Cloud>(cpu, 0);
@@ -663,7 +634,7 @@ void sub_56e123(App* app, x86::CPU& cpu)        // the colours of a cloud's corn
     leave(cpu);
 }
 
-void sub_56e21d(App* app, x86::CPU& cpu)        // the corners of a cloud's particles, as the camera sees them; returns how many
+void sub_56e21d(App* app, x86::CPU& cpu)
 {
     enum : reg32 { View = 0x5d4240 };
     UNLESS_NATIVE(sub_56e21d)
@@ -685,7 +656,7 @@ void sub_56e21d(App* app, x86::CPU& cpu)        // the corners of a cloud's part
         most = any ? vmaxq_f32(most, at) : at;
         any = true;
         const float x = vgetq_lane_f32(at, 0), y = vgetq_lane_f32(at, 1), z = vgetq_lane_f32(at, 2);
-        if (k.streaks)                          // from where it was a moment ago to where it is
+        if (k.streaks)
         {
             const float t = -std::min(float(p->age) * 0.001f, k.tail);
             float from[3];
@@ -736,7 +707,7 @@ namespace native
 {
 using namespace port::native;
 
-void sub_6621b6(App* app, x86::CPU& cpu)        // turns a vector around an axis by degrees: the wheels of the cars
+void sub_6621b6(App* app, x86::CPU& cpu)
 {
     UNLESS_NATIVE(sub_6621b6)
     float* v = pointer<float>(cpu, 0);

@@ -1,5 +1,3 @@
-// A message on the Vita's screen, until a button is pressed: what the player has to know when the game cannot show it, such as
-// missing files, or a message box of the game ("Please insert CD").
 #include <platform/log.h>
 #include <psp2/ctrl.h>
 #include <psp2/display.h>
@@ -18,7 +16,7 @@ namespace
 {
 
 const int Width = 960, Height = 544, Margin = 70;
-const uint32_t Back = 0xff4a2010, Bar = 0xff2822ce, Title = 0xff28b0fa, Text = 0xfff5fafa, Hint = 0xffb0a8a0;     // ABGR
+const uint32_t Back = 0xff4a2010, Bar = 0xff2822ce, Title = 0xff28b0fa, Text = 0xfff5fafa, Hint = 0xffb0a8a0;
 
 int letterWidth(char c) { return FontWidths[(c < 32 || c > 126 ? '?' : c) - 32]; }
 
@@ -30,7 +28,7 @@ int width(const std::string& s)
     return sum;
 }
 
-uint32_t blend(uint32_t under, uint32_t over, int amount)       // amount 0 to 15
+uint32_t blend(uint32_t under, uint32_t over, int amount)
 {
     uint32_t out = 0xff000000;
     for (int shift = 0; shift < 24; shift += 8)
@@ -57,7 +55,6 @@ void line(uint32_t* pixels, int x, int y, const std::string& s, uint32_t colour)
     }
 }
 
-// Writes the text in lines no wider than the screen; returns the height below it.
 int paragraph(uint32_t* pixels, int y, const std::string& text, uint32_t colour)
 {
     std::string current;
@@ -129,7 +126,7 @@ void notice(const std::string& title, const std::string& text)
     picture.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
     picture.width = Width;
     picture.height = Height;
-    for (int step = 0; step < 3; ++step)        // let go, press, let go
+    for (int step = 0; step < 3; ++step)
         do
         {
             sceDisplaySetFrameBuf(&picture, SCE_DISPLAY_SETBUF_NEXTFRAME);
@@ -142,7 +139,6 @@ void notice(const std::string& title, const std::string& text)
     sceKernelFreeMemBlock(block);
 }
 
-// pf::fatal calls this before it ends the program.
 void showFatal(const char* message)
 {
     notice("Extreme Racers stopped", std::string(message) + "\n\nMore about it is in ux0:data/ExtremeRacers/er.log.");

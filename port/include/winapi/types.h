@@ -46,7 +46,6 @@ typedef HANDLE      HBRUSH;
 typedef HANDLE      HDC;
 typedef HANDLE      HHOOK;
 
-
 struct RECT
 {
     LONG left;
@@ -56,7 +55,6 @@ struct RECT
 };
 typedef RECT *PRECT, *LPRECT;
 
-
 struct POINT
 {
     LONG x;
@@ -64,13 +62,11 @@ struct POINT
 };
 typedef POINT* LPPOINT;
 
-
 struct COORD
 {
     SHORT X;
     SHORT Y;
 };
-
 
 struct MSG
 {
@@ -84,7 +80,6 @@ struct MSG
 };
 typedef MSG *PMSG, *LPMSG;
 
-
 struct PAINTSTRUCT
 {
     HDC  hdc;
@@ -95,7 +90,6 @@ struct PAINTSTRUCT
     BYTE rgbReserved[32];
 };
 typedef PAINTSTRUCT *LPPAINTSTRUCT;
-
 
 struct GUID
 {
@@ -139,12 +133,8 @@ struct WIN32_FIND_DATAA
     DWORD       dwReserved1;
     CHAR        cFileName[MAX_PATH];
     CHAR        cAlternateFileName[14];
-    /*DWORD       dwFileType;
-    DWORD       dwCreatorType;
-    WORD        wFinderFlags;*/
 };
 typedef WIN32_FIND_DATAA *LPWIN32_FIND_DATAA;
-
 
 struct MEMORYSTATUS
 {
@@ -159,7 +149,6 @@ struct MEMORYSTATUS
 };
 typedef MEMORYSTATUS *LPMEMORYSTATUS;
 
-
 struct MEMORY_BASIC_INFORMATION
 {
     x86::reg32  BaseAddress;
@@ -172,7 +161,6 @@ struct MEMORY_BASIC_INFORMATION
 };
 typedef MEMORY_BASIC_INFORMATION *PMEMORY_BASIC_INFORMATION, *LPMEMORY_BASIC_INFORMATION;
 
-
 struct CPINFO
 {
     UINT MaxCharSize;
@@ -180,7 +168,6 @@ struct CPINFO
     BYTE LeadByte[12];
 };
 typedef CPINFO *PCPINFO, *LPCPINFO;
-
 
 struct COMMPROP
 {
@@ -205,7 +192,6 @@ struct COMMPROP
 };
 typedef COMMPROP *LPCOMMPROP;
 
-
 struct COMMTIMEOUTS
 {
     DWORD ReadIntervalTimeout;
@@ -215,7 +201,6 @@ struct COMMTIMEOUTS
     DWORD WriteTotalTimeoutConstant;
 };
 typedef COMMTIMEOUTS *LPCOMMTIMEOUTS;
-
 
 struct DCB
 {
@@ -250,7 +235,6 @@ struct DCB
 };
 typedef DCB *LPDCB;
 
-
 struct SYSTEMTIME
 {
     WORD wYear;
@@ -263,7 +247,6 @@ struct SYSTEMTIME
     WORD wMilliseconds;
 };
 typedef SYSTEMTIME* LPSYSTEMTIME;
-
 
 struct OVERLAPPED
 {
@@ -281,7 +264,6 @@ struct OVERLAPPED
     HANDLE    hEvent;
 };
 typedef OVERLAPPED *LPOVERLAPPED;
-
 
 struct SYSTEM_INFO
 {
@@ -306,7 +288,6 @@ struct SYSTEM_INFO
 };
 typedef SYSTEM_INFO *LPSYSTEM_INFO;
 
-
 struct TIME_ZONE_INFORMATION
 {
     LONG Bias;
@@ -318,7 +299,6 @@ struct TIME_ZONE_INFORMATION
     LONG DaylightBias;
 };
 typedef TIME_ZONE_INFORMATION *LPTIME_ZONE_INFORMATION;
-
 
 struct INPUT_RECORD
 {
@@ -367,7 +347,6 @@ struct INPUT_RECORD
 };
 typedef INPUT_RECORD    *PINPUT_RECORD, *LPINPUT_RECORD;
 
-
 typedef struct SECURITY_ATTRIBUTES* LPSECURITY_ATTRIBUTES;
 typedef win32::Mutex**              LPCRITICAL_SECTION;
 typedef void*                       PVOID;
@@ -388,7 +367,6 @@ typedef WORD*                       LPWORD;
 typedef BYTE*                       LPBYTE;
 typedef ULONG*                      ULONG_PTR;
 typedef HANDLE*                     LPHANDLE;
-
 
 typedef x86::reg32 FARPROC;
 typedef x86::reg32 LPTHREAD_START_ROUTINE;

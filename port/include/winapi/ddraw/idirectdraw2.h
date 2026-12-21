@@ -5,7 +5,6 @@
 #include <lib/palette.h>
 #include <winapi/ddraw/idirectdrawsurface.h>
 
-
 namespace win32 { namespace ddraw
 {
 
@@ -60,4 +59,4 @@ private:
 
 }}
 
-#endif /*!DDRAW_IDIRECTDRAW2_H_*/
+#endif

@@ -1,5 +1,3 @@
-// Winsock inside the console: the engine plays every race as a client of its own server and sends the packets between the two
-// to 127.0.0.1. They are handed over in memory here. Nothing leaves the Vita, and packets to other addresses are dropped.
 #include <winapi/ws2_32.h>
 #include <lib/guest.h>
 #include <lib/winapp.h>
@@ -18,7 +16,7 @@ namespace win32 { namespace ws2_32
 namespace
 {
 
-struct Packet { uint16_t port; std::vector<uint8_t> bytes; };       // port: the sender's, network order
+struct Packet { uint16_t port; std::vector<uint8_t> bytes; };
 struct Socket { uint16_t port = 0; std::deque<Packet> waiting; };
 std::map<SOCKET, Socket> s_sockets;
 SOCKET s_next = 0x100;
@@ -60,12 +58,12 @@ int bind(ER_ARGS, SOCKET s, x86::reg32 name, int)
         port = __builtin_bswap16(s_anyPort++);
     for (const auto& other : s_sockets)
         if (other.second.port == port)
-            return -1;                          // taken: the engine tries the next one
+            return -1;
     own->port = port;
     return 0;
 }
 
-int ioctlsocket(ER_ARGS, SOCKET s, LONG, x86::reg32) { ER_UNUSED; return find(s) ? 0 : -1; }       // always without waiting
+int ioctlsocket(ER_ARGS, SOCKET s, LONG, x86::reg32) { ER_UNUSED; return find(s) ? 0 : -1; }
 int setsockopt(ER_ARGS, SOCKET s, int, int, x86::reg32, int) { ER_UNUSED; return find(s) ? 0 : -1; }
 
 int sendto(ER_ARGS, SOCKET s, x86::reg32 buffer, int length, int, x86::reg32 to, int)

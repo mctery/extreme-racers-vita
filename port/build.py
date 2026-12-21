@@ -1,12 +1,3 @@
-"""Builds the port for the Vita with VitaSDK: build.py [--release] [--objects-only] [--only <substring>] [-j N] [--game-files <folder>]
-[--plain-art]
-
-generated/  translated game code (-O1, with --release -O2), src/  runtime and port code (-O2), shaders/gxp  embedded as C arrays.
-Objects are rebuilt when a source or a header it includes changed, or the command that compiles it (kept beside it, .cmd).
-The installer holds the game's files from ../releases/ExtremeRacers/ (scripts/prepare.py) when that folder is there, in
-app0:ExtremeRacers/; --game-files '' leaves them out. Such an installer contains the game: only for the owner's own Vita.
---plain-art takes the icon and LiveArea of assets/ even when ../livearea/ (made of the game's artwork) is there.
-"""
 import argparse, concurrent.futures as cf, glob, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 SDK = os.environ.get('VITASDK') or os.path.join(HERE, '..', 'tools', 'vitasdk'); BIN = os.path.join(SDK, 'bin', '')
@@ -16,11 +7,10 @@ COMMON = ARCH + ('-fno-math-errno -fno-exceptions -fno-asynchronous-unwind-table
                  '-fdata-sections -MMD -DVITA -D__vita__ -DWITH_MMX -Iinclude -Isrc').split()
 CXX = ['-std=gnu++17']
 GEN = ['-O1', '-w', '-fno-tree-slp-vectorize', '-Igenerated/game', '-Igenerated/renderer', '-Igenerated/gamex86', '-Igenerated/cgame', '-Igenerated/ui']
-# Icon and LiveArea: the ones made of the game's pictures (scripts/livearea.py, for the owner's own use), else neutral drawings.
 ART = ('../livearea/', 'assets/')
-JPEG = 'src/third_party/jpeg/'                    # libjpeg-turbo, unchanged; files that others include are no sources
+JPEG = 'src/third_party/jpeg/'
 INCLUDED = ('jdcolext.c', 'jdcol565.c', 'jdmrgext.c', 'jdmrg565.c', 'jstdhuff.c', 'jdcolext-neon.c', 'jdmrgext-neon.c')
-DEFLATE = 'src/third_party/libdeflate/'           # libdeflate 1.24, unchanged, only what unpacks
+DEFLATE = 'src/third_party/libdeflate/'
 SKIP = ('src/platform/pgo', 'src/lib/winapi/imports.cpp', 'src/lib/winapi/dinput', 'src/lib/winapi/iforce2')
 LIBS = ('-lstdc++ -lSceGxm_stub -lSceDisplay_stub -lSceCtrl_stub -lSceTouch_stub -lSceCommonDialog_stub -lSceAppUtil_stub '
         '-lSceAudio_stub -lScePower_stub -lSceRtc_stub -lSceLibKernel_stub -lSceKernelThreadMgr_stub -lSceSysmem_stub '
@@ -52,9 +42,9 @@ def shaders():
     return out
 
 
-RELEASE = []    # --release: the translated code at -O2 (slow to compile, objects of its own), as the NFS port builds it
-CHECK = []      # --check-alignment: aligned float accesses of the translated code report addresses that are not (include/recomp.h)
-TRACE = []      # --trace: parts of generated files built to log their calls (src/port/functiontrace.cpp)
+RELEASE = []
+CHECK = []
+TRACE = []
 
 
 def job(src):
@@ -71,7 +61,7 @@ def job(src):
         if release and not check: opt[0] = '-O2'
         if check: opt += ['-DRC_CHECK_ALIGNMENT']
         if traced: opt += ['-finstrument-functions', '-finstrument-functions-exclude-file-list=include/,_inline.h']
-        if src.count('.') == 1: opt[0] = '-O0'            # registration tables: run once, slow to optimise
+        if src.count('.') == 1: opt[0] = '-O0'
         cmd = [BIN + 'arm-vita-eabi-g++'] + CXX + COMMON + opt
     else: cmd = [BIN + 'arm-vita-eabi-g++'] + CXX + COMMON + ['-O2', '-Wall', '-Wextra', '-fno-strict-aliasing', '-fno-tree-loop-distribute-patterns'] + (['-I' + OPENMPT] if src.endswith('bass.cpp') else []) + GEN[3:]
     cmd += ['-c', src, '-o', obj]; text = ' '.join(cmd[1:])

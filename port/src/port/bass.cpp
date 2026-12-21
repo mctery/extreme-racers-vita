@@ -1,10 +1,3 @@
-// BASS 2.3 and BASS_FX, as far as game.exe uses them: samples with one channel each, the engine sound as a looped stream whose
-// speed changes, and the tracker music (MO3, played by libopenmpt). A thread mixes everything to 48 kHz stereo.
-//
-// Sounds and music are decoded by a second thread: the calls that load them only read the header. What is started before it is
-// ready begins once it is. The music takes 3 seconds on the Vita, so it is kept when the game frees it: it has one piece for the
-// menus and the races, and loads it again each time. The same thread moves the music to the place the game asks for, which
-// takes up to 0.1 seconds on the Vita; the music waits that long, the sounds do not.
 #include "opengl.h"
 #include <winapi/bass.h>
 #include <winapi/bass_fx.h>
@@ -44,7 +37,6 @@ const int Rate = 48000, Block = 512;
 enum { FlagLoop = 4, Flag3D = 8 };
 enum Error { Ok = 0, ErrorFile = 2, ErrorHandle = 5, ErrorInit = 8, ErrorNo3D = 21, ErrorFormat = 41 };
 
-// BASS_SAMPLE of version 2.3
 struct Info
 {
     uint32_t frequency, volume;
@@ -60,23 +52,22 @@ struct Sound
     ~Sound() { free(pcm); }
 
     std::vector<uint8_t> file;
-    int16_t*    pcm = nullptr;              // set by the loading thread once it is there
+    int16_t*    pcm = nullptr;
     uint32_t    frames = 0;
     Info        info = {};
-    bool        stream = false;             // the engine sound; its volume is not the one of the samples
-    // The channel
+    bool        stream = false;
     bool        playing = false;
-    uint64_t    position = 0;               // 32.32 frames
-    float       speed = 0;                  // frames per second, 0: the sound's own
+    uint64_t    position = 0;
+    float       speed = 0;
     float       volume = 1, pan = 0;
     float       at[3] = {};
-    float       gain[2] = {};               // the last block's, left and right
+    float       gain[2] = {};
 };
 
 struct Music
 {
     std::vector<uint8_t> file;
-    uint32_t    length = 0, sum = 0;        // of the file, to know it again
+    uint32_t    length = 0, sum = 0;
     openmpt_module* module = nullptr;
     int         order = -1;
     bool        playing = false, loading = true;
@@ -84,20 +75,20 @@ struct Music
 
 const uint32_t SampleHandle = 0x10000, ChannelHandle = 0x20000, MusicHandle = 0x30000;
 
-pf::LwMutex     s_lock("bass");             // the lists, the channels
+pf::LwMutex     s_lock("bass");
 pf::Semaphore*  s_jobs;
-std::vector<Sound*> s_sounds;               // by handle; null: freed
+std::vector<Sound*> s_sounds;
 std::deque<Sound*>  s_toDecode;
-Sound*          s_decoding;                 // the loading thread is at it
-bool            s_unwanted;                 // and may throw it away
-Music*          s_music;                    // the one that plays
-Music*          s_toLoad;                   // waits for the loading thread
-Music*          s_opening;                  // the loading thread is at it
-Music*          s_spare;                    // freed, but kept
-Music*          s_inUse;                    // the mixer is at it
+Sound*          s_decoding;
+bool            s_unwanted;
+Music*          s_music;
+Music*          s_toLoad;
+Music*          s_opening;
+Music*          s_spare;
+Music*          s_inUse;
 std::vector<Music*> s_toFree;
 uint32_t        s_musicHandle = MusicHandle;
-float           s_master[3] = { 1, 1, 1 };  // samples, streams, music
+float           s_master[3] = { 1, 1, 1 };
 struct { float position[3] = {}, front[3] = { 0, 0, 1 }, top[3] = { 0, 1, 0 }; } s_listener;
 int             s_error = Ok;
 int             s_port = -1;
@@ -105,7 +96,7 @@ int             s_port = -1;
 uint32_t fail(int error) { s_error = error; return 0; }
 uint32_t done() { s_error = Ok; return 1; }
 
-bool s_timed;                               // timing_log=on
+bool s_timed;
 
 struct Locked
 {
@@ -120,13 +111,11 @@ struct Locked
     ~Locked() { s_lock.unlock(); }
 };
 
-Sound* sound(uint32_t handle)               // a sample, or its channel
+Sound* sound(uint32_t handle)
 {
     const uint32_t index = handle & 0xffff;
     return handle >= SampleHandle && handle < MusicHandle && index < s_sounds.size() ? s_sounds[index] : nullptr;
 }
-
-// ---- Loading ----
 
 struct Wave { int rate, channels, bits; const uint8_t* data; uint32_t bytes; };
 
@@ -156,7 +145,6 @@ bool readWave(const std::vector<uint8_t>& f, Wave& wave)
     return wave.channels && wave.data;
 }
 
-// What the file says about itself, without decoding it.
 bool readHeader(Sound& s)
 {
     Wave wave;
@@ -176,7 +164,7 @@ bool readHeader(Sound& s)
         s.info.channels = head[11], s.info.resolution = 16;
         memcpy(&s.info.frequency, &head[12], 4);
         static const uint8_t page[] = { 'O', 'g', 'g', 'S' };
-        const auto last = std::find_end(s.file.begin(), s.file.end(), page, page + 4);      // ends with the number of frames
+        const auto last = std::find_end(s.file.begin(), s.file.end(), page, page + 4);
         if (s.file.end() - last >= 10)
             memcpy(&s.frames, &last[6], 4);
     }
@@ -217,7 +205,6 @@ void decode(Sound& s)
     s.frames = frames;
 }
 
-// With the lock held: instead of freeing it. The one kept before goes.
 void keep(Music* music)
 {
     if (s_spare)
@@ -225,12 +212,8 @@ void keep(Music* music)
     s_spare = music;
 }
 
-// Above the threads that make pictures (pictures.cpp), so that sounds and the place in the music are ready when the race begins.
-// Loading the music takes 3 seconds; that is done below them.
 const int LoaderPriority = 115;
 
-// The place in the music that the game asked for (BASS_ChannelSetPosition). libopenmpt plays the piece from its start to there
-// without sound. The mixer leaves the music out while a place is wanted.
 void seekMusic()
 {
     for (;;)
@@ -246,7 +229,7 @@ void seekMusic()
         }
         if (!m)
         {
-            sceKernelDelayThread(1000);                     // the mixer is in the middle of a block of it
+            sceKernelDelayThread(1000);
             continue;
         }
         const uint32_t started = pf::perf::now();
@@ -254,7 +237,7 @@ void seekMusic()
         if (s_timed)
             pf::logInfo("bass: music moved to part %d in %u ms", order, unsigned((pf::perf::now() - started) / 1000));
         Locked lock;
-        if (m->order == order)                              // else it is wanted somewhere else by now
+        if (m->order == order)
             m->order = -1;
     }
 }
@@ -270,7 +253,7 @@ int loadThread(void*)
         {
             Locked lock;
             old.swap(s_toFree);
-            if (!s_toDecode.empty())                        // first, they are short
+            if (!s_toDecode.empty())
                 next = s_decoding = s_toDecode.front(), s_toDecode.pop_front();
             else if (s_toLoad)
                 music = s_opening = s_toLoad, s_toLoad = nullptr;
@@ -310,7 +293,7 @@ int loadThread(void*)
             music->module = module;
             music->loading = false;
             s_opening = nullptr;
-            if (music != s_music)                           // freed in the meantime
+            if (music != s_music)
                 keep(music);
             pf::Thread::setCurrentPriority(LoaderPriority);
         }
@@ -319,9 +302,6 @@ int loadThread(void*)
     return 0;
 }
 
-// ---- Mixing ----
-
-// The loudness left and right of a channel with a place in the world. Axes as in DirectSound: x right, y up, z forward.
 void place(const Sound& s, float& left, float& right)
 {
     float to[3], distance = 0;
@@ -348,7 +328,7 @@ void mix(Sound& s, int32_t* out)
     gain[0] *= std::min(1.0f, 1.0f - s.pan);
     if (s.info.flags & Flag3D)
         place(s, gain[0], gain[1]);
-    int32_t level[2], change[2];                            // 8.24, moving to the new loudness over the block
+    int32_t level[2], change[2];
     for (int c = 0; c < 2; ++c)
     {
         level[c] = int32_t(s.gain[c] * 16777216.0f);
@@ -372,7 +352,7 @@ void mix(Sound& s, int32_t* out)
             }
             at %= end;
         }
-        const uint32_t frame = uint32_t(at >> 32), part = uint32_t(at) >> 17;       // 15 bits
+        const uint32_t frame = uint32_t(at >> 32), part = uint32_t(at) >> 17;
         const uint32_t next = frame + 1 < s.frames ? frame + 1 : loop ? 0 : frame;
         const int16_t* a = s.pcm + frame * uint32_t(channels), * b = s.pcm + next * uint32_t(channels);
         const int32_t l = a[0] + ((b[0] - a[0]) * int32_t(part) >> 15);
@@ -391,7 +371,7 @@ int mixThread(void*)
     static int16_t music[2 * Block] __attribute__((aligned(16)));
     static int16_t out[2][2 * Block] __attribute__((aligned(64)));
     const bool log = s_timed;
-    FILE* record = pf::Config::getBool("sound_record", false) ? fopen("ux0:data/ExtremeRacers/sound.pcm", "wb") : nullptr;     // for tests
+    FILE* record = pf::Config::getBool("sound_record", false) ? fopen("ux0:data/ExtremeRacers/sound.pcm", "wb") : nullptr;
     uint32_t busy = 0, worst = 0, blocks = 0, voices = 0;
     for (int turn = 0; ; turn ^= 1)
     {
@@ -407,7 +387,7 @@ int mixThread(void*)
                 if (s && s->playing && s->pcm)
                     mix(*s, sum), ++voices;
             mixed = pf::perf::now();
-            if (s_music && s_music->playing && s_music->module && s_music->order < 0)      // else the loading thread moves it
+            if (s_music && s_music->playing && s_music->module && s_music->order < 0)
             {
                 playing = s_inUse = s_music;
                 loud = s_master[2];
@@ -440,12 +420,11 @@ int mixThread(void*)
         }
         if (record)
             fwrite(out[turn], 1, sizeof(out[turn]), record);
-        sceAudioOutOutput(s_port, out[turn]);               // returns when the block before this one has been taken
+        sceAudioOutOutput(s_port, out[turn]);
     }
     return 0;
 }
 
-// With the lock held. The mixer only touches sounds while it has the lock.
 void freeSound(Sound*& s)
 {
     if (!s)
@@ -464,11 +443,11 @@ void freeMusic()
     {
         Locked lock;
         if (s_music && s_inUse == s_music)
-            continue;                                       // the mixer is in the middle of a block of it
+            continue;
         Music* old = s_music;
         s_music = nullptr;
         if (!old || old == s_opening)
-            return;                                         // none, or being loaded: the thread keeps it when it is done
+            return;
         if (old != s_toLoad)
             return keep(old);
         s_toLoad = nullptr;
@@ -509,7 +488,7 @@ DWORD BASS_Init(ER_ARGS, int, DWORD, DWORD, DWORD, x86::reg32)
 DWORD BASS_SetConfig(ER_ARGS, DWORD option, DWORD value)
 {
     ER_UNUSED;
-    if (option < 4 || option > 6)                           // the loudness of all samples, streams, music
+    if (option < 4 || option > 6)
         return fail(ErrorFormat);
     s_master[option - 4] = std::min<DWORD>(value, 100) / 100.0f;
     return done();
@@ -527,7 +506,6 @@ DWORD BASS_Stop(ER_ARGS)
     return done();
 }
 
-// The game does this between the menus and a race, and loads its sounds again. The threads go on; Init finds them.
 DWORD BASS_Free(ER_ARGS)
 {
     ER_UNUSED;
@@ -540,8 +518,6 @@ DWORD BASS_Free(ER_ARGS)
     s_sounds.clear();
     return done();
 }
-
-// ---- Samples and the engine stream ----
 
 static DWORD add(Sound* s)
 {
@@ -579,7 +555,7 @@ DWORD BASS_StreamCreateFile(ER_ARGS, DWORD memory, x86::reg32 file, DWORD, DWORD
     if (s_port < 0 || memory)
         return fail(ErrorInit);
     const std::string path = "C:\\" + std::string(reinterpret_cast<const char*>(g_guestBase + file));
-    const std::string host = win32::File::readPath(path.c_str());           // in the data folder or the installer
+    const std::string host = win32::File::readPath(path.c_str());
     FILE* f = fopen(host.c_str(), "rb");
     if (!f)
     {
@@ -647,7 +623,7 @@ DWORD BASS_SampleGetChannel(ER_ARGS, DWORD sample, DWORD)
     Sound* s = sound(sample);
     if (!s)
         return fail(ErrorHandle);
-    s->playing = false;                                     // every sample has one channel, which starts anew
+    s->playing = false;
     s->position = 0;
     done();
     return ChannelHandle | (sample & 0xffff);
@@ -717,12 +693,10 @@ DWORD BASS_ChannelSetPosition(ER_ARGS, DWORD channel, DWORD low, DWORD)
     Locked lock;
     if (!s_music || channel != s_musicHandle)
         return fail(ErrorHandle);
-    s_music->order = int(low & 0xffff);                     // 0x80000000 | row << 16 | order
+    s_music->order = int(low & 0xffff);
     s_jobs->post(1);
     return done();
 }
-
-// ---- Places ----
 
 DWORD BASS_Set3DFactors(ER_ARGS, float, float, float) { ER_UNUSED; return done(); }
 DWORD BASS_SetEAXParameters(ER_ARGS, int, float, float, float) { ER_UNUSED; return done(); }
@@ -763,22 +737,20 @@ DWORD BASS_ChannelSet3DAttributes(ER_ARGS, DWORD channel, int, float nearest, fl
     return done();
 }
 
-// ---- Music ----
-
 DWORD BASS_MusicLoad(ER_ARGS, DWORD memory, x86::reg32 file, DWORD, DWORD length, DWORD, DWORD)
 {
     ER_UNUSED;
     if (s_port < 0 || !memory || !file)
         return fail(ErrorInit);
     const uint8_t* data = g_guestBase + file;
-    if (!length)                                            // the game leaves it out; its allocation tells
+    if (!length)
         length = heap::size(file);
     if (length > 64 * 1024 * 1024)
     {
         pf::logError("bass: music of unknown size");
         return fail(ErrorFile);
     }
-    uint32_t sum = 0;                                       // the last bytes of the allocation may be anything
+    uint32_t sum = 0;
     for (uint32_t i = 0, word; i + 4 <= length / 4 * 3; i += 4)
         memcpy(&word, data + i, 4), sum = (sum << 5 | sum >> 27) ^ word;
     freeMusic();
@@ -821,7 +793,6 @@ DWORD BASS_MusicFree(ER_ARGS, DWORD music)
 namespace bass_fx
 {
 
-// The engine sound: the stream itself serves as the channel with the changed speed.
 DWORD BASS_FX_TempoCreate(ER_ARGS, DWORD channel, DWORD flags)
 {
     ER_UNUSED;
@@ -834,7 +805,7 @@ DWORD BASS_FX_TempoCreate(ER_ARGS, DWORD channel, DWORD flags)
     return channel;
 }
 
-DWORD BASS_FX_TempoSet(ER_ARGS, DWORD channel, float, float rate, float)      // the game only changes the rate
+DWORD BASS_FX_TempoSet(ER_ARGS, DWORD channel, float, float rate, float)
 {
     ER_UNUSED;
     Locked lock;

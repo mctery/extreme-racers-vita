@@ -68,6 +68,23 @@ In `ux0:data/ExtremeRacers/er.cfg`, one per line:
 | `peinfo.py`, `strings16.py` | Sections, imports and strings of a Windows program |
 | `sheet.py`, `winlist.swift` | Pictures on one sheet; the window of the emulator for screenshots |
 
+## Folders
+
+| Folder | Contents | In git |
+|---|---|---|
+| `port/` | The port: `src/`, `include/`, `recompiler/`, `shaders/`, `tests/`, `assets/` | Yes |
+| `port/generated/`, `port/analysis_*.json` | Translated game code, and what the translator found in the game | No |
+| `port/build/`, `port/tmp/` | Compiled files, test results | No |
+| `docs/` | Documents, and the pictures of the game in the README (`docs/images/`) | Yes |
+| `psvitaalive/` | Entry for the PSVitaAlive store, with its icon. Not sent yet | Yes |
+| `scripts/` | Preparing, installing, measuring, decompiling | Yes |
+| `analysis/` | Decompiled code and strings of the game (not in git), logs from a Vita (`vita_logs/`, in git) | Partly |
+| `original/` | The unpacked game | No |
+| `releases/` | The files for the Vita and the installers, which contain the game | No |
+| `livearea/` | Icon and LiveArea pictures made from the game's own menu picture by `scripts/livearea.py`. Without it the installer gets the plain ones in `port/assets/` | No |
+| `emu/`, `emu2/` | Two copies of Vita3K for tests | No |
+| `tools/` | VitaSDK, Python, libopenmpt, Ghidra and Java for it, innoextract | No |
+
 ## Notes
 
 - Work in the emulators, not on the Vita, until a change is tested. Two emulators at once are the most a Mac with 8 GB can take.

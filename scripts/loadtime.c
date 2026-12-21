@@ -1,13 +1,11 @@
-// The part of loadtime.py that runs at every block of instructions: adds up the cycles per function, alone and with what it calls,
-// and follows the calls. Optional: the caches of the Vita's processor, which count for the large data of a track.
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 typedef int (*ReadRegister)(void* engine, int id, void* value);
-typedef uint32_t (*NewBlock)(uint32_t address, uint32_t size);     // cycles * 16
+typedef uint32_t (*NewBlock)(uint32_t address, uint32_t size);
 
-enum { LR = 10, SP = 12 };          // UC_ARM_REG_*
+enum { LR = 10, SP = 12 };
 typedef struct { uint32_t function, back, sp; uint64_t at; } Frame;
 typedef struct { uint32_t from, to; uint64_t calls, cycles; } Edge;
 
@@ -15,7 +13,7 @@ static ReadRegister readRegister;
 static NewBlock newBlock;
 static uint32_t base, halves, functions;
 static uint32_t* cost;
-static const uint32_t* functionOf;  // of each halfword, + 1
+static const uint32_t* functionOf;
 static const uint8_t* isStart;
 static uint64_t total, *self, *inclusive, *calls;
 static uint32_t* depth;
@@ -23,14 +21,13 @@ static Frame stack[1 << 16];
 static int top;
 static Edge edges[1 << 18];
 
-// ---- Caches --------------------------------------------------------------------------------------------------------
 typedef struct { uint32_t sets, ways; uint32_t* tags; uint8_t* next; uint64_t misses; } Cache;
 static Cache l1, l1i, l2;
 static int caches;
-static uint32_t costL2, costMemory, costUncachedRead, costUncachedWrite;    // cycles * 16
+static uint32_t costL2, costMemory, costUncachedRead, costUncachedWrite;
 static struct { uint32_t from, to; } uncached[64];
 static int uncachedCount;
-static uint32_t prefetched = 100;       // percent of the cost that is left when the line before has been fetched
+static uint32_t prefetched = 100;
 static uint64_t stall, stallInstructions, uncachedReads, uncachedWrites;
 
 static void make(Cache* c, uint32_t bytes, uint32_t ways)
@@ -54,7 +51,7 @@ static int touch(Cache* c, uint32_t line)
     return 0;
 }
 
-static uint32_t missedLine[8], missedNext;         // the last lines that missed
+static uint32_t missedLine[8], missedNext;
 
 static void reach(uint32_t a, uint32_t bytes, int write)
 {
@@ -73,20 +70,18 @@ static void reach(uint32_t a, uint32_t bytes, int write)
         if (touch(&l1, line))
             continue;
         uint32_t c = touch(&l2, line) ? costL2 : costMemory;
-        for (int i = 0; i < 8; ++i)     // the line after one that missed: the prefetcher has begun with it
+        for (int i = 0; i < 8; ++i)
             if (missedLine[i] + 1 == line)
             {
                 c = c * prefetched / 100;
                 break;
             }
         missedLine[missedNext++ & 7] = line;
-        stall += write ? c / 4 : c;     // the store buffer hides most of a write
+        stall += write ? c / 4 : c;
     }
 }
 
-// What an instruction reads or writes, for each halfword of code: filled in by replay.py the first time its block runs. The
-// address is offset + base + (index << shift).
-typedef struct { uint8_t kind, shift, base, index; uint32_t bytes; int32_t offset; } Access;      // kind: 1 read, 2 write; registers 0: none
+typedef struct { uint8_t kind, shift, base, index; uint32_t bytes; int32_t offset; } Access;
 static const Access* accesses;
 void useAccesses(const Access* table) { accesses = table; }
 
@@ -116,10 +111,6 @@ void useCaches(uint32_t second, uint32_t main, uint32_t uncachedRead, uint32_t u
     make(&l2, 2 * 1024 * 1024, 16);
 }
 
-// ---- Addresses that the processor refuses --------------------------------------------------------------------------
-// ldm, ldrd, vldr and the like want multiples of four; vld1 and vst1 say what they want ([r3:64] is a multiple of eight). For
-// each halfword the register with the address, if such an instruction is there, and the bits that have to be zero (from
-// loadtime.py, the first time its block runs). Unicorn's hooks for memory do not survive this program.
 static uint8_t *strict, *strictBits;
 static struct { uint32_t place, address; uint64_t times; } wrong[256];
 static int wrongPlaces;
@@ -153,7 +144,6 @@ int wrongCount(void) { return wrongPlaces; }
 uint64_t wrongOf(int i, int what) { return what == 0 ? wrong[i].place : what == 1 ? wrong[i].address : wrong[i].times; }
 uint64_t checkedAddresses(void) { return checked; }
 
-// ---- Calls ---------------------------------------------------------------------------------------------------------
 static void addEdge(uint32_t from, uint32_t to, uint64_t cycles)
 {
     uint32_t i = (from * 2654435761u ^ to * 40503u) & ((1 << 18) - 1);
@@ -177,7 +167,7 @@ static void pop(void)
 void block(void* engine, uint64_t where, uint32_t size, void* user)
 {
     const uint32_t address = (uint32_t)where, i = (address - base) >> 1;
-    total += stall;                     // of the block before, with the functions it was in
+    total += stall;
     if (top && stall)
         self[stack[top - 1].function] += stall;
     stall = 0;
@@ -197,7 +187,7 @@ void block(void* engine, uint64_t where, uint32_t size, void* user)
         readRegister(engine, LR, &lr);
         readRegister(engine, SP, &sp);
         const Frame* last = top ? &stack[top - 1] : 0;
-        const int loop = last && last->function == f && last->sp == sp && last->back == (lr & ~1u);      // back to the first line
+        const int loop = last && last->function == f && last->sp == sp && last->back == (lr & ~1u);
         if (top < (1 << 16) && !loop)
         {
             stack[top].function = f;

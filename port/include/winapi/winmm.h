@@ -18,7 +18,6 @@ struct TIMECAPS
 typedef TIMECAPS*   LPTIMECAPS;
 typedef x86::reg32  LPTIMECALLBACK;
 
-
 UINT joyGetNumDevs(WinApplication* app, x86::CPU& cpu);
 BOOL PlaySoundA(WinApplication* app, x86::CPU& cpu,
                 x86::reg32 pszSound, HANDLE hmod, DWORD fdwSound);

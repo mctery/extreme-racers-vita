@@ -1,6 +1,4 @@
 #!/bin/zsh
-# snaps.sh <tag> [race] [ms ...]: snapshots r0, r1 ... of a race of the championship (1 to 10, normally 1) with the build in build/, the first
-# 400 ms after the start, the others after these times, then the time per function of two frames of each (tmp/snaps/<tag>_r*.txt)
 cd "${0:A:h}/.."; T=$1; N=${2:-1}; shift; [ $# -gt 0 ] && shift; W=(400 ${@:-6000 8000 8000}); [ $# -eq 0 ] && W=(400 6000 8000 8000)
 mkdir -p tmp/snaps; D=../${EMU:-emu2}/portable/fs/ux0/data/ExtremeRacers; P=../tools/venv/bin/python
 { printf 'menu\nwait 300\npress cross\nwait 800\n'

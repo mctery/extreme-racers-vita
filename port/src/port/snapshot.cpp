@@ -1,7 +1,3 @@
-// Tests only: the command "snap <name>" of a test script, or snapshot=start in er.cfg before the game starts, writes the
-// memory and the registers of the main thread to <name>.snap.
-// scripts/replay.py goes on from there on a computer and tells where the time of the Vita's processor goes, which the
-// emulator cannot tell.
 #include "snapshot.h"
 
 #include <lib/guest.h>
@@ -22,7 +18,6 @@ namespace port
 namespace
 {
 
-// Like setjmp: returns 0; the replay starts behind the call with 1.
 __attribute__((naked, noinline)) uint32_t saveRegisters(uint32_t*)
 {
     asm("stmia r0!, {r4-r11}\n"
@@ -37,9 +32,8 @@ __attribute__((naked, noinline)) uint32_t saveRegisters(uint32_t*)
         "bx lr");
 }
 
-struct Header { uint32_t registers[28], thread, marker, guest; } s_header;      // r4-r11, sp, lr, d8-d15, fpscr, tls
+struct Header { uint32_t registers[28], thread, marker, guest; } s_header;
 
-// Without the C library's files: they take memory from the heap that is being written.
 void write(SceUID file, uint32_t address, uint32_t size)
 {
     const uint32_t Chunk = 0x4000;
@@ -64,7 +58,6 @@ void snapshot(const char* name)
     s_header.guest = uint32_t(uintptr_t(win32::g_guestBase));
     void* heap = malloc(64);
     const SceUID file = sceIoOpen((std::string("ux0:data/ExtremeRacers/") + name + ".snap").c_str(), SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
-    // Code, data, the C library's heap, the guest's memory, this thread's stack.
     const void* const inside[5] = { __executable_start, &s_header, heap, win32::g_guestBase + 0x400000, __builtin_frame_address(0) };
     SceKernelMemBlockInfo info[5];
     memset(info, 0, sizeof(info));

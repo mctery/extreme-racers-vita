@@ -19,6 +19,20 @@ The tests run in Vita3K on a Mac, with scripts. `port/play.sh <tag> [seconds]` i
 
 The emulator is no measure of speed. It compiles the GPU programs of each new track as it meets them, so the first seconds on a track can be slow there, and the first race often stands still for a second ("Server time glitch" in the log).
 
+## After version 0.6
+
+On 22 Dec 2026 the comments were taken out of the port's own code (not out of `port/src/third_party/`, `pefile.py` and `ordlookup/`, and not the licence of `port/vita.ld`), and the crash notice, the default data folder, the audio dump and the executable's name for GetModuleHandle got this game's names.
+
+| Test | Result |
+|---|---|
+| The C and C++ files, read by `gcc -fpreprocessed` before and after | The same tokens |
+| The Python files, as `ast` reads them, docstrings aside | The same |
+| The shell scripts, `zsh -n` | No errors |
+| `generate_er.py` for all five modules | The same code as before |
+| `build.py --release` | 255 objects, no warnings |
+| `tests/bundled.sh` | Menu, race and back to the menu, no errors |
+| `full_race.txt` with the window backwards | First place in 1:59, a new track and a new car unlocked, as before |
+
 ## Version 0.6
 
 | Test | Result |

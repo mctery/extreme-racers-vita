@@ -1,6 +1,4 @@
 #!/bin/zsh
-# soak.sh [A] [B]: A, ten races after one another, each ended after a few seconds (2 minutes); B, three races of one lap driven by the
-# game's own driver, with result and unlocking (5 minutes). The second press of cross closes "Congratulations". Both at once without arguments.
 cd "${0:A:h}/.."; W=${*:-A B}
 python3 - > tmp/soakA.txt <<'PY'
 print("menu\nwait 300\npress cross\nwait 800")

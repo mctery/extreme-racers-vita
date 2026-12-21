@@ -29,15 +29,15 @@ const uint32_t Piece = 128 * 1024;
 const uint32_t LeftForOthers = 16 * 1024 * 1024;
 enum State : uint8_t { Missing, Loading, There };
 
-std::string s_path;                             // where it is read from
-std::string s_name;                             // the host path that the game's files are opened by
+std::string s_path;
+std::string s_name;
 SceUID s_file = -1;
 uint32_t s_size;
-uint8_t* s_memory;                              // null: no room, entries are read from the card each time
+uint8_t* s_memory;
 std::vector<std::atomic<uint8_t>> s_pieces;
-std::vector<Entry> s_entries;                   // by their place in the archive
+std::vector<Entry> s_entries;
 std::unordered_map<std::string, uint32_t> s_byName;
-std::atomic<uint32_t> s_wanting;                // threads that wait for the card
+std::atomic<uint32_t> s_wanting;
 pf::Mutex& lock() { static pf::Mutex s_lock("pak", false); return s_lock; }
 
 bool readCard(uint32_t offset, void* to, uint32_t bytes)
@@ -56,7 +56,6 @@ bool readCard(uint32_t offset, void* to, uint32_t bytes)
             }
         if (!bytes)
             break;
-        // The console was suspended, or the card was busy: once more with the file opened anew.
         pf::logError("pak: reading at %u failed", unsigned(offset));
         const SceUID again = sceIoOpen(s_path.c_str(), SCE_O_RDONLY, 0);
         if (again >= 0)
@@ -65,7 +64,6 @@ bool readCard(uint32_t offset, void* to, uint32_t bytes)
     return !bytes;
 }
 
-// False when another thread is at it.
 bool load(uint32_t piece)
 {
     uint8_t expected = Missing;
@@ -131,7 +129,6 @@ void start(const std::string& path, const std::string& name)
     if (s_file < 0)
         return;
     s_size = uint32_t(sceIoLseek(s_file, 0, SCE_SEEK_END));
-    // The directory at the end.
     std::vector<uint8_t> tail(std::min<uint32_t>(s_size, 22 + 1024));
     if (tail.size() < 22 || !readCard(s_size - uint32_t(tail.size()), tail.data(), uint32_t(tail.size())))
         return;

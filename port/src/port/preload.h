@@ -1,5 +1,4 @@
 #pragma once
-// What win32::File asks before it opens a file: whether it is in memory. Here that is the archive (pak.h).
 #include "pak.h"
 namespace port { namespace preload
 {

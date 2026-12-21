@@ -17,7 +17,6 @@ namespace win32
 namespace
 {
 
-// Hundredths of a decibel to a Q15 gain; -10000 and below is silence.
 x86::sreg32 attenuationToGain(x86::sreg32 hundredthsDb)
 {
     if (hundredthsDb <= -10000)
@@ -30,15 +29,11 @@ x86::sreg32 attenuationToGain(x86::sreg32 hundredthsDb)
 inline x86::sreg32 sampleValue(x86::reg8 sample)    { return (x86::sreg32(sample) - 128) * 256; }
 inline x86::sreg32 sampleValue(x86::sreg16 sample)  { return sample; }
 
-// Mixes up to `frames` output frames from at most `available` source frames starting at `index` in a
-// ring of `ringFrames`, interpolating linearly between source frames. Advances index and phase and
-// returns the number of source frames consumed.
 template <typename Sample, x86::reg32 Channels>
 x86::reg32 mixFrames(const Sample* ring, x86::reg32 ringFrames, x86::reg32& index, x86::reg32 available,
                      x86::reg32& phase, x86::reg32 step, const x86::sreg32 (&gain)[2], const x86::sreg32 (&ramp)[2],
                      x86::sreg32* out, x86::reg32 frames)
 {
-    // Gains in Q30, so a change of place glides over the block.
     x86::sreg32 gainLeft = gain[0] << 15, gainRight = gain[1] << 15;
     x86::reg32 consumed = 0;
     for (x86::reg32 i = 0; i < frames && consumed < available; ++i, out += AudioDevice::s_channelCount)
@@ -77,7 +72,6 @@ x86::reg32 mixFrames(const Sample* ring, x86::reg32 ringFrames, x86::reg32& inde
     return consumed;
 }
 
-// Advances index and phase like mixFrames without reading samples.
 x86::reg32 skipFrames(x86::reg32 ringFrames, x86::reg32& index, x86::reg32 available,
                       x86::reg32& phase, x86::reg32 step, x86::reg32 frames)
 {
@@ -93,9 +87,6 @@ x86::reg32 skipFrames(x86::reg32 ringFrames, x86::reg32& index, x86::reg32 avail
     return consumed;
 }
 
-// A PC adds the music of the CD after the sound card has turned the game's sounds into an electrical signal, so together
-// they can be louder than either may be alone. Here the sum is digital: it is turned down by s_headroom, and what is still
-// above s_knee of full scale is bent smoothly towards full scale instead of being cut off.
 const float s_headroom = 0.6f, s_knee = 0.6f;
 
 x86::sreg16 limited(x86::sreg32 sample)
@@ -108,16 +99,13 @@ x86::sreg16 limited(x86::sreg32 sample)
     return x86::sreg16((v < 0.0f ? -bent : bent) * 32767.0f);
 }
 
-// A volume in percent (0 to 100) as a Q15 gain.
 x86::sreg32 volumeSetting(const char* key)
 {
     return (1 << 15) * std::min(std::max(pf::Config::getInt(key, 100), 0), 100) / 100;
 }
 
-// Rates SceAudioOut accepts on a BGM port.
 const x86::reg32 s_portRates[] = { 8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000 };
 const x86::reg32 s_fallbackRate = 48000;
-// Output block length.
 const x86::reg32 s_blockMs = 20;
 
 }
@@ -166,14 +154,12 @@ x86::reg32 AudioDevice::portRate(x86::reg32 sampleRate)
     return s_fallbackRate;
 }
 
-// A multiple of 64 frames (SceAudioOut granularity) close to s_blockMs.
 x86::reg32 AudioDevice::grainFrames(x86::reg32 sampleRate)
 {
     const x86::reg32 frames = (sampleRate * s_blockMs / 1000 + 63) & ~63u;
     return std::min(std::max<x86::reg32>(frames, SCE_AUDIO_MIN_LEN), s_maxGrain);
 }
 
-// Opens the port, or changes its rate. Audio thread, or the constructor before it starts.
 bool AudioDevice::configurePort(x86::reg32 rate)
 {
     const x86::reg32 grain = grainFrames(rate);
@@ -238,20 +224,15 @@ int AudioDevice::threadEntry(void* self)
     return 0;
 }
 
-// sceAudioOutOutput returns once the port has room for the block, so the loop runs at the output rate and the
-// buffers' play cursors advance in real time.
 void AudioDevice::run()
 {
-    // timing_log: output level and playing buffers about every 5 s.
     const bool levels = pf::perf::enabled();
     x86::reg32 levelFrames = 0;
     x86::reg32 peak = 0;
     double squares = 0.0;
     x86::reg32 fullScale = 0;
     x86::reg32 saturated = 0;
-    // audio_dump=1 writes what is played to audio.raw in the data folder (16-bit stereo at the output rate), for tests.
     FILE* dump = pf::Config::getBool("audio_dump", false) ? fopen("ux0:data/ExtremeRacers/audio.raw", "wb") : nullptr;
-    // Volumes of the music and of everything else, in percent of what the game asks for.
     const x86::sreg32 music = volumeSetting("music_volume"), effects = volumeSetting("effects_volume");
     while (m_running)
     {
@@ -308,7 +289,6 @@ void AudioDevice::run()
                 saturated = 0;
             }
         }
-        // audio_log=1: what plays, about every 2 s.
         static const bool s_log = pf::Config::getBool("audio_log", false);
         static x86::reg32 s_logFrames = 0;
         if (s_log && (s_logFrames += m_grain) >= m_rate * 2)
@@ -351,7 +331,6 @@ AudioBuffer::AudioBuffer(AudioDevice* device, WinApplication* app, x86::reg32 bu
 {
     m_gain[0] = AudioDevice::s_unityGain;
     m_gain[1] = AudioDevice::s_unityGain;
-    // A new buffer is zeroed, as on Windows.
     memset(&app->getMemory<x86::reg8>(m_memmap->getBlockStart()), 0, m_bufferSize);
 }
 
@@ -391,7 +370,6 @@ void AudioBuffer::setNotifications(const std::vector<AudioNotification>& notific
     m_notifications = notifications;
 }
 
-// Sets the events of the offsets in the frames just consumed, and those waiting for the end.
 void AudioBuffer::notify(x86::reg32 from, x86::reg32 frames, bool ended)
 {
     const x86::reg32 frameBytes = m_format.frameBytes();
@@ -403,8 +381,6 @@ void AudioBuffer::notify(x86::reg32 from, x86::reg32 frames, bool ended)
     }
 }
 
-// Software DirectSound3D: level falls with minimum / (minimum + rolloff * distance beyond it) up to the maximum
-// distance, the direction pans with constant power, and speeds along the line between both shift the pitch.
 void AudioBuffer::place(const AudioListener& l, float (&gain)[2], float& rate) const
 {
     const AudioSpatial& s = m_spatial;
@@ -439,7 +415,7 @@ void AudioBuffer::place(const AudioListener& l, float (&gain)[2], float& rate) c
     gain[1] = level * std::min(1.0f, std::sin(angle) * 1.414214f);
     if (l.dopplerFactor > 0.0f && !relative)
     {
-        float source = 0.0f, listener = 0.0f;       // speeds away from the listener and towards the buffer
+        float source = 0.0f, listener = 0.0f;
         for (int i = 0; i < 3; ++i)
         {
             source += s.velocity[i] * d[i] / distance;
@@ -529,7 +505,6 @@ void AudioBuffer::setFrequency(x86::reg32 frequency)
     m_frequency = frequency;
 }
 
-// Pan attenuates the opposite channel. The primary buffer's volume and pan apply to the whole mix.
 void AudioBuffer::describe(const AudioListener& listener) const
 {
     float gain[2], rate, squared = 0.0f;
@@ -559,14 +534,11 @@ bool AudioBuffer::mixInto(x86::sreg32* accumulator, x86::reg32 frames, x86::reg3
 {
     float place[2], rate;
     this->place(m_device->m_listener, place, rate);
-    // Source frames per output frame, 16.16 fixed point.
     const x86::reg32 step = x86::reg32(double(frequency()) * rate * 65536.0 / outputRate);
     const x86::reg32 frameBytes = m_format.frameBytes();
     const x86::reg32 ringFrames = m_bufferSize / frameBytes;
     x86::reg32 index = m_position / frameBytes;
-    // Frames left before a non-looping buffer ends.
     const x86::reg32 available = m_looping ? ~x86::reg32(0) : ringFrames - index;
-    // The primary buffer is only written as a write-primary stream; a lap without new data plays silent.
     const bool stale = m_primary && m_staleFrames >= ringFrames;
     x86::sreg32 gain[2], ramp[2];
     for (int i = 0; i < 2; ++i)
@@ -612,6 +584,5 @@ bool AudioBuffer::mixInto(x86::sreg32* accumulator, x86::reg32 frames, x86::reg3
     m_lastGain[0] = m_lastGain[1] = -1.0f;
     return false;
 }
-
 
 }

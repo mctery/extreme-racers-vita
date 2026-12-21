@@ -1,4 +1,3 @@
-# probe for replay.py: the functions whose addresses are in $GUEST run translated, although they have a native version (check_native.sh)
 import os
 for f in os.environ.get('GUEST', '').split():
     end = 'EPN5win3214WinApplicationERN3x863CPUE'
