@@ -1,0 +1,417 @@
+[info] Extreme Racers port 0.5 starting
+[info] fpu self-test passed (170015 roundings and truncations)
+[info] config timing_log=on
+[info] cores: core 3 available (CapUnlocker), core3_tasks=helpers: helpers, io, phases and command lists there; game 0, render 1, main 0, audio 2, helpers 3, io 3
+[info] perf: timing log on (timing_log), main thread priority 160 affinity 0x10000, clocks arm 444 bus 222 gpu 222 xbar 166 MHz
+[info] perf: pf::perf::init at 0x81055191
+[info] game files: in the installer and the data folder
+[info] rendererx86.dll: 1 exports at 0x00560000
+[info] gamex86.dll: 2 exports at 0x00630000
+[info] cgamex86.dll: 2 exports at 0x00660000
+[info] uix86.dll: 2 exports at 0x00690000
+[info] gxm: precomputed draws
+[info] gxm: alpha-tested draws after opaque draws (alpha_draw_order=sorted)
+[info] gxm: effect and fixed-function fragment programs in half precision (shader_precision=half)
+[info] gxm: depth-tested SRCALPHA/INVSRCALPHA world draws in half precision (particle_precision=half)
+[info] gxm: gxm_textures heap +16384 KB
+[info] gxm: gxm_list_vdm pool +64 KB
+[info] gxm: gxm_list_vertex pool +256 KB
+[info] gxm: gxm_list_fragment pool +64 KB
+[info] gxm: gxm_list_vdm pool +64 KB
+[info] gxm: gxm_list_vertex pool +256 KB
+[info] gxm: gxm_list_fragment pool +64 KB
+[info] gxm: gxm_list_vdm pool +64 KB
+[info] gxm: gxm_list_vertex pool +256 KB
+[info] gxm: gxm_list_fragment pool +64 KB
+[info] gxm: command lists recorded by 3 thread(s): render core, core 3, core 2
+[info] gxm device ready: 960x544
+[info] registry: loaded ux0:data/ExtremeRacers/registry.txt
+[info] pak: 2024 files, kept in memory; 67584 KB of memory were free
+[info] guest memory: 208715776 bytes at 0x85e00000, 196608 KB for blocks (free user memory at startup 290816 KB, cdram 114688 KB)
+[info] memory: free after the guest memory: user 25600 KB, cdram 72704 KB, phycont 26624 KB
+[info] entering the game
+[info] LoadLibraryA: rendererx86.dll started at 0x00560000, returned 1
+[info] GetProcAddress: glAccum not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glArrayElement not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glCallList not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glClearAccum not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glClipPlane not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glColor3b not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glColor3bv not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glColor4b not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glColor4bv not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glColorMaterial not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glCopyPixels not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glCopyTexImage2D not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glCopyTexSubImage2D not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glDeleteLists not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glDrawArrays not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glDrawPixels not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glFrustum not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glGenLists not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glGenTextures not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glGetClipPlane not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glGetTexImage not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glIsEnabled not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glIsList not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glIsTexture not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glNewList not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glOrtho not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glPushAttrib not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glPushClientAttrib not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glRenderMode not provided, NULL (from 0x0000001d)
+[info] GetProcAddress: glSelectBuffer not provided, NULL (from 0x0000001d)
+[info] window "Cipher" of class "CipherEngineWnd": 960x544 at 0,0, client 960x544, style 0x80000008
+[info] LoadLibraryA: dinput.dll is not available (from 0x0059261c)
+[info] frame 0: 2493 ms, of it pictures waited for 0 times 0 ms, 0 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 0 pictures not ready
+[info] gxm: back buffer 960x544 drawn to the display
+[info] gxm: gxm_draws pool +512 KB
+[info] LoadLibraryA: C:\\game\uix86.dll started at 0x00690000, returned 1
+[info] frame 2: 827 ms, of it pictures waited for 3 times 15 ms, 119 pictures to the GPU 12 ms (563 KB), sound lock 0 ms; 53 pictures not ready
+[info] gxm: gxm_textures heap +16384 KB
+[info] frame 37: 362 ms, of it pictures waited for 2 times 198 ms, 11 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 38 pictures not ready
+[info] loading: menu after 4249 ms, 3 pictures not ready
+[info] frame 74: 75 ms, of it pictures waited for 0 times 0 ms, 0 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 0 pictures not ready
+[info] gxm: gxm_draws pool +512 KB
+[info] pak: all of it in memory after 3978 ms
+[info] gxm: gxm_draws pool +512 KB
+[info] gxm: gxm_draws pool +512 KB
+[info] gxm: gxm_draws pool +512 KB
+[info] perf: 32.0 fps | frame 31.3 ms (max 829.7) = game 31.3 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 15.8 (queue 15.2) | gpu 31.1 flip 16.2 busy 0.0 (0%) | 56 calls 113 tris (peak 422) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 14.4 ms (2.1 releases, relock 0.0): other 14.0 sleep 0.0 wait 0.0 cs 0.0 file 0.3 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 11.7 | cpu lists_core3 0.1 lists_core2 0.1 render 0.7 timer 0.0 | timers
+[info] perf: textures 461 uploads 25.7 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 12 0.2 ms
+[info] perf: lock by thread: main 11.7 (67/s max 600.6) | blocks: other 4 1036 KB 0.02 (search 0.00) ms virtual 3 3072 KB 0.02 (search 0.01) ms heap 2 49981 KB 0.12 (search 0.02) ms chunk 1 1024 KB 0.00 (search 0.00) ms thread 2 1028 KB 0.01 (search 0.00) ms
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] gxm: gxm_list_vdm pool +64 KB
+[info] gxm: gxm_list_vdm pool +64 KB
+[info] gxm: gxm_draws pool +512 KB
+[info] gxm: gxm_draws pool +512 KB
+[info] gxm: gxm_list_vertex pool +256 KB
+[info] gxm: gxm_list_vertex pool +256 KB
+[info] pictures: 75 made in 4299 ms of the threads, waited 5 times, 214 ms; 0 left
+[info] opengl: 46.7 fps, per frame 89 draws, 179 triangles, 359 vertices, 18.02 ms between frames (at most 2493.6, 4 too long), 0.00 on the render thread; 0 KB of models; at most 211 draws and 23 KB of vertices; textures 26279 KB; heap 23510 KB
+[info] bass: 0.02 ms per block of 10.7 ms, most 4.33, 0.0 voices
+[info] frame 241: 164 ms, of it pictures waited for 0 times 0 ms, 0 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 0 pictures not ready
+[info] gxm: gxm_buffers heap +8192 KB
+[info] frame 251: 128 ms, of it pictures waited for 1 times 11 ms, 11 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 3 pictures not ready
+[info] bass: music of 828 KB, 14 channels, loaded in 3943 ms
+[info] bass: music moved to part 62 in 72 ms
+[info] perf: draw sort on, per frame: largest scene 111 draws, 0.0 alpha-tested, HSR flush transitions 0.0 -> 0.0; all scenes 0.0 -> 0.0
+[info] perf: 57.5 fps | frame 17.4 ms (max 150.8) = game 17.4 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.4 (queue 15.6) | gpu 32.1 flip 16.6 busy 0.0 (0%) | 230 calls 2813 tris (peak 6125) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 13.4 ms (2.0 releases, relock 0.0): other 13.4 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 4.0 | cpu lists_core3 0.0 lists_core2 0.5 render 0.9 timer 0.0 | timers
+[info] perf: textures 14 uploads 1.2 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 4.0 (115/s max 112.6) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] pictures: 14 made in 45 ms of the threads, waited 2 times, 25 ms; 0 left
+[info] opengl: 57.5 fps, per frame 288 draws, 4303 triangles, 4774 vertices, 4.50 ms between frames (at most 164.1, 3 too long), 0.00 on the render thread; 83 KB of models; at most 391 draws and 119 KB of vertices; textures 27495 KB; heap 24801 KB
+[info] bass: 0.38 ms per block of 10.7 ms, most 0.64, 1.0 voices
+[info] perf: draw sort on, per frame: largest scene 338 draws, 0.0 alpha-tested, HSR flush transitions 0.0 -> 0.0; all scenes 0.0 -> 0.0
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.7 (queue 15.5) | gpu 32.2 flip 16.6 busy 0.0 (0%) | 391 calls 6125 tris (peak 6125) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 12.5 ms (2.0 releases, relock 0.0): other 12.5 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 4.1 | cpu lists_core3 0.0 lists_core2 0.7 render 1.2 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 4.1 (120/s max 3.3) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] opengl: 59.9 fps, per frame 390 draws, 6123 triangles, 6764 vertices, 4.18 ms between frames (at most 4.4, 0 too long), 0.00 on the render thread; 83 KB of models; at most 391 draws and 119 KB of vertices; textures 27495 KB; heap 24801 KB
+[info] bass: 0.50 ms per block of 10.7 ms, most 0.78, 1.5 voices
+[info] perf: draw sort on, per frame: largest scene 391 draws, 0.0 alpha-tested, HSR flush transitions 0.0 -> 0.0; all scenes 0.0 -> 0.0
+[info] LoadLibraryA: C:\\game\gamex86.dll started at 0x00630000, returned 1
+[info] frame 1038: 119 ms, of it pictures waited for 0 times 0 ms, 0 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 0 pictures not ready
+[info] LoadLibraryA: C:\\game\cgamex86.dll started at 0x00660000, returned 1
+[info] gxm: gxm_textures heap +16384 KB
+[info] frame 1042: 214 ms, of it pictures waited for 1 times 162 ms, 81 pictures to the GPU 11 ms (49 KB), sound lock 0 ms; 1 pictures not ready
+[info] perf: 57.0 fps | frame 17.6 ms (max 207.1) = game 17.6 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.4 (queue 15.3) | gpu 31.9 flip 16.6 busy 4.4 (0%) | 389 calls 6104 tris (peak 6125) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 12.4 ms (2.0 releases, relock 0.0): other 12.3 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 5.2 | cpu lists_core3 0.0 lists_core2 0.7 render 1.2 timer 0.0 | timers
+[info] perf: textures 81 uploads 9.7 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 2 0.0 ms
+[info] perf: lock by thread: main 5.2 (114/s max 164.5) | blocks: virtual 2 2048 KB 0.01 (search 0.00) ms
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] frame 1043: 650 ms, of it pictures waited for 0 times 0 ms, 35 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 1 pictures not ready
+[info] frame 1045: 67 ms, of it pictures waited for 0 times 0 ms, 50 pictures to the GPU 10 ms (511 KB), sound lock 0 ms; 6 pictures not ready
+[info] frame 1048: 55 ms, of it pictures waited for 0 times 0 ms, 4 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 21 pictures not ready
+[info] bass: stream ux0:data/ExtremeRacers/game/engine_sounds/engine.wav
+[info] frame 1051: 166 ms, of it pictures waited for 0 times 0 ms, 4 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 46 pictures not ready
+[info] pictures: 84 made in 2560 ms of the threads, waited 1 times, 162 ms; 46 left
+[info] opengl: 45.0 fps, per frame 374 draws, 5859 triangles, 6476 vertices, 10.44 ms between frames (at most 650.0, 11 too long), 0.00 on the render thread; 0 KB of models; at most 391 draws and 119 KB of vertices; textures 16126 KB; heap 30274 KB
+[info] loading: race after 1395 ms, 46 pictures not ready
+[info] bass: music moved to part 0 in 31 ms
+[info] opengl: fog from 0.0 to 800.0, colour 0.70 0.70 1.00
+[info] frame 1061: 776 ms, of it pictures waited for 2 times 744 ms, 13 pictures to the GPU 0 ms (0 KB), sound lock 0 ms; 42 pictures not ready
+[info] loading: race after 778 ms, 0 pictures not ready
+[info] gxm: gxm_list_vdm pool +64 KB
+[info] gxm: gxm_draws pool +512 KB
+[info] bass: 0.30 ms per block of 10.7 ms, most 0.74, 0.8 voices
+[info] gxm: gxm_list_vertex pool +256 KB
+[info] perf: draw sort on, per frame: largest scene 469 draws, 25.0 alpha-tested, HSR flush transitions 0.9 -> 0.9; all scenes 0.9 -> 0.9
+[info] perf: 34.3 fps | frame 29.2 ms (max 765.5) = game 29.2 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 5.9 (queue 1.3) | gpu 24.4 flip 9.6 busy 18.3 (93%) | 548 calls 127231 tris (peak 142097) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 11.3 ms (2.0 releases, relock 0.0): other 11.1 sleep 0.0 wait 0.0 cs 0.0 file 0.2 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 17.9 | cpu lists_core3 1.3 lists_core2 1.3 render 4.2 timer 0.0 | timers
+[info] perf: textures 785 uploads 12.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 1 0.0 ms
+[info] perf: lock by thread: main 17.9 (69/s max 772.5) | blocks: heap 1 829 KB 0.01 (search 0.00) ms
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] bass: music moved to part 106 in 200 ms
+[info] pictures: 46 made in 2938 ms of the threads, waited 2 times, 744 ms; 0 left
+[info] opengl: 44.5 fps, per frame 584 draws, 136619 triangles, 136114 vertices, 11.08 ms between frames (at most 776.6, 2 too long), 2.63 on the render thread; 2046 KB of models; at most 629 draws and 1055 KB of vertices; textures 22173 KB; heap 29213 KB
+[info] bass: 0.36 ms per block of 10.7 ms, most 1.19, 1.9 voices
+[info] perf: 56.8 fps | frame 17.6 ms (max 23.8) = game 17.6 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 9.9 (queue 5.0) | gpu 24.7 flip 12.8 busy 18.5 (49%) | 566 calls 139730 tris (peak 165618) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 9.3 ms (2.0 releases, relock 0.0): other 9.3 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.3 | cpu lists_core3 1.3 lists_core2 1.2 render 4.5 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.3 (114/s max 8.2) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 569 draws, 50.4 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 58.6 fps, per frame 569 draws, 142656 triangles, 140447 vertices, 8.45 ms between frames (at most 12.4, 0 too long), 2.86 on the render thread; 2962 KB of models; at most 648 draws and 1274 KB of vertices; textures 22173 KB; heap 29214 KB
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.40, 1.3 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 12.1) | gpu 28.7 flip 16.6 busy 0.0 (0%) | 586 calls 138166 tris (peak 163510) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.4 ms (2.0 releases, relock 0.0): other 8.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.3 | cpu lists_core3 1.0 lists_core2 1.4 render 3.3 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.3 (120/s max 8.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 587 draws, 41.0 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 59.9 fps, per frame 594 draws, 131605 triangles, 131144 vertices, 8.49 ms between frames (at most 12.5, 0 too long), 1.94 on the render thread; 3127 KB of models; at most 691 draws and 1120 KB of vertices; textures 22173 KB; heap 29214 KB
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.43, 1.3 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.5 (queue 13.4) | gpu 30.0 flip 16.6 busy 0.0 (0%) | 584 calls 117287 tris (peak 136227) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.1 ms (2.0 releases, relock 0.0): other 8.1 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.6 | cpu lists_core3 0.5 lists_core2 1.4 render 2.7 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.6 (120/s max 8.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 584 draws, 51.4 alpha-tested, HSR flush transitions 1.9 -> 1.9; all scenes 1.9 -> 1.9
+[info] opengl: 60.0 fps, per frame 590 draws, 119859 triangles, 121448 vertices, 8.93 ms between frames (at most 13.2, 0 too long), 0.57 on the render thread; 3127 KB of models; at most 726 draws and 960 KB of vertices; textures 22173 KB; heap 29214 KB
+[info] bass: 0.86 ms per block of 10.7 ms, most 1.41, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.7 (queue 13.3) | gpu 30.0 flip 16.6 busy 0.0 (0%) | 581 calls 120585 tris (peak 141239) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 7.9 ms (2.0 releases, relock 0.0): other 7.9 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.7 | cpu lists_core3 0.5 lists_core2 1.4 render 2.7 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.7 (120/s max 10.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 580 draws, 43.4 alpha-tested, HSR flush transitions 0.9 -> 0.9; all scenes 0.9 -> 0.9
+[info] opengl: 59.9 fps, per frame 492 draws, 106402 triangles, 106241 vertices, 7.73 ms between frames (at most 12.3, 0 too long), 0.51 on the render thread; 3127 KB of models; at most 723 draws and 858 KB of vertices; textures 22173 KB; heap 29215 KB
+[info] bass: 0.90 ms per block of 10.7 ms, most 1.39, 1.2 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 14.6) | gpu 31.3 flip 16.6 busy 0.0 (0%) | 449 calls 85998 tris (peak 110993) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 9.6 ms (2.0 releases, relock 0.0): other 9.6 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.1 | cpu lists_core3 0.1 lists_core2 1.1 render 2.0 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.1 (120/s max 9.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 451 draws, 35.6 alpha-tested, HSR flush transitions 1.0 -> 1.0; all scenes 1.0 -> 1.0
+[info] opengl: 59.9 fps, per frame 536 draws, 96233 triangles, 98006 vertices, 8.12 ms between frames (at most 12.3, 0 too long), 0.64 on the render thread; 3127 KB of models; at most 743 draws and 957 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.44, 1.5 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 14.6 (queue 9.6) | gpu 26.2 flip 16.6 busy 0.0 (0%) | 648 calls 118292 tris (peak 142447) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 7.1 ms (2.0 releases, relock 0.0): other 7.1 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 9.6 | cpu lists_core3 1.6 lists_core2 1.5 render 4.6 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 9.6 (120/s max 10.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 648 draws, 55.4 alpha-tested, HSR flush transitions 1.9 -> 1.9; all scenes 1.9 -> 1.9
+[info] opengl: 59.9 fps, per frame 592 draws, 110753 triangles, 111597 vertices, 8.99 ms between frames (at most 13.5, 0 too long), 2.43 on the render thread; 3127 KB of models; at most 722 draws and 1029 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.40, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.2 (queue 11.6) | gpu 28.3 flip 16.6 busy 0.0 (0%) | 577 calls 104885 tris (peak 128248) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.4 ms (2.0 releases, relock 0.0): other 8.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.3 | cpu lists_core3 1.2 lists_core2 1.3 render 3.4 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.3 (120/s max 8.3) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 578 draws, 63.9 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 60.0 fps, per frame 623 draws, 113197 triangles, 116566 vertices, 9.01 ms between frames (at most 13.0, 0 too long), 2.15 on the render thread; 3127 KB of models; at most 713 draws and 761 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.86 ms per block of 10.7 ms, most 1.33, 1.2 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 15.3 (queue 12.0) | gpu 28.6 flip 16.6 busy 0.0 (0%) | 580 calls 112077 tris (peak 142546) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 7.8 ms (2.0 releases, relock 0.0): other 7.8 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.9 | cpu lists_core3 0.9 lists_core2 1.3 render 3.0 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.9 (120/s max 10.8) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 580 draws, 49.5 alpha-tested, HSR flush transitions 1.4 -> 1.4; all scenes 1.4 -> 1.4
+[info] opengl: 59.8 fps, per frame 549 draws, 109420 triangles, 111251 vertices, 8.68 ms between frames (at most 13.6, 0 too long), 1.03 on the render thread; 3127 KB of models; at most 746 draws and 835 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.5 fps | frame 16.8 ms (max 21.9) = game 16.8 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 11.4 (queue 8.2) | gpu 25.2 flip 16.1 busy 18.3 (6%) | 529 calls 104140 tris (peak 122759) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.4 ms (2.0 releases, relock 0.0): other 8.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.4 | cpu lists_core3 1.3 lists_core2 1.1 render 3.1 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.4 (119/s max 8.1) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 530 draws, 59.4 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] bass: 0.90 ms per block of 10.7 ms, most 1.32, 1.3 voices
+[info] opengl: 59.1 fps, per frame 520 draws, 103163 triangles, 103811 vertices, 8.37 ms between frames (at most 12.1, 0 too long), 1.36 on the render thread; 3127 KB of models; at most 635 draws and 755 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.5 fps | frame 16.8 ms (max 22.7) = game 16.8 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 14.5 (queue 11.4) | gpu 28.6 flip 16.0 busy 18.0 (8%) | 510 calls 105232 tris (peak 118997) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 9.0 ms (2.0 releases, relock 0.0): other 9.0 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.8 | cpu lists_core3 0.6 lists_core2 1.2 render 3.0 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.8 (119/s max 8.1) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 510 draws, 42.0 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.43, 1.4 voices
+[info] opengl: 60.0 fps, per frame 499 draws, 103412 triangles, 104134 vertices, 7.51 ms between frames (at most 10.8, 0 too long), 0.62 on the render thread; 3127 KB of models; at most 550 draws and 749 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 14.3) | gpu 30.9 flip 16.6 busy 0.0 (0%) | 517 calls 96287 tris (peak 112142) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.9 ms (2.0 releases, relock 0.0): other 8.9 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.8 | cpu lists_core3 0.2 lists_core2 1.2 render 2.2 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.8 (120/s max 7.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 518 draws, 49.4 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] bass: 0.82 ms per block of 10.7 ms, most 1.40, 1.3 voices
+[info] opengl: 60.0 fps, per frame 536 draws, 97905 triangles, 100577 vertices, 8.35 ms between frames (at most 13.1, 0 too long), 0.25 on the render thread; 3127 KB of models; at most 637 draws and 715 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.7 (queue 14.1) | gpu 30.8 flip 16.6 busy 0.0 (0%) | 593 calls 101879 tris (peak 120220) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 7.7 ms (2.0 releases, relock 0.0): other 7.7 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 9.0 | cpu lists_core3 0.0 lists_core2 1.5 render 2.6 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 9.0 (120/s max 8.6) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 595 draws, 51.3 alpha-tested, HSR flush transitions 1.6 -> 1.6; all scenes 1.6 -> 1.6
+[info] opengl: 59.9 fps, per frame 601 draws, 101804 triangles, 107250 vertices, 8.93 ms between frames (at most 11.2, 0 too long), 0.01 on the render thread; 3127 KB of models; at most 707 draws and 590 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.72 ms per block of 10.7 ms, most 1.27, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.7 (queue 14.9) | gpu 31.5 flip 16.6 busy 0.0 (0%) | 427 calls 78118 tris (peak 114695) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 10.0 ms (2.0 releases, relock 0.0): other 10.0 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 6.7 | cpu lists_core3 0.0 lists_core2 1.1 render 1.9 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 6.7 (120/s max 8.7) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 422 draws, 30.1 alpha-tested, HSR flush transitions 0.9 -> 0.9; all scenes 0.9 -> 0.9
+[info] opengl: 59.9 fps, per frame 383 draws, 71459 triangles, 71477 vertices, 6.24 ms between frames (at most 8.9, 0 too long), 0.00 on the render thread; 3127 KB of models; at most 580 draws and 679 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.68 ms per block of 10.7 ms, most 1.13, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 15.7 (queue 12.4) | gpu 29.1 flip 16.6 busy 0.0 (0%) | 569 calls 101379 tris (peak 120366) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.4 ms (2.0 releases, relock 0.0): other 8.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.3 | cpu lists_core3 0.7 lists_core2 1.3 render 3.1 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.3 (120/s max 8.6) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 574 draws, 51.7 alpha-tested, HSR flush transitions 1.3 -> 1.3; all scenes 1.3 -> 1.3
+[info] opengl: 59.9 fps, per frame 607 draws, 106746 triangles, 108673 vertices, 8.93 ms between frames (at most 12.9, 0 too long), 1.49 on the render thread; 3127 KB of models; at most 702 draws and 745 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.73 ms per block of 10.7 ms, most 1.25, 1.3 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 15.7 (queue 11.8) | gpu 28.4 flip 16.6 busy 0.0 (0%) | 560 calls 89341 tris (peak 116519) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.1 ms (2.0 releases, relock 0.0): other 8.1 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.6 | cpu lists_core3 1.1 lists_core2 1.3 render 3.2 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.6 (120/s max 8.2) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 559 draws, 57.8 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 59.9 fps, per frame 550 draws, 87476 triangles, 90760 vertices, 8.54 ms between frames (at most 12.7, 0 too long), 1.79 on the render thread; 3127 KB of models; at most 618 draws and 589 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.73 ms per block of 10.7 ms, most 1.20, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.2 (queue 13.0) | gpu 29.6 flip 16.6 busy 0.0 (0%) | 555 calls 92029 tris (peak 115108) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.4 ms (2.0 releases, relock 0.0): other 8.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.3 | cpu lists_core3 0.7 lists_core2 1.3 render 2.8 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.3 (120/s max 8.5) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 551 draws, 47.5 alpha-tested, HSR flush transitions 1.7 -> 1.7; all scenes 1.7 -> 1.7
+[info] opengl: 59.9 fps, per frame 520 draws, 89464 triangles, 93401 vertices, 7.95 ms between frames (at most 12.9, 0 too long), 0.45 on the render thread; 3127 KB of models; at most 704 draws and 582 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.67 ms per block of 10.7 ms, most 1.07, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 13.8 (queue 10.5) | gpu 27.2 flip 16.6 busy 0.0 (0%) | 575 calls 99196 tris (peak 128930) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.1 ms (2.0 releases, relock 0.0): other 8.1 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.6 | cpu lists_core3 1.3 lists_core2 1.3 render 3.0 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.6 (120/s max 8.7) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 579 draws, 64.8 alpha-tested, HSR flush transitions 1.7 -> 1.7; all scenes 1.7 -> 1.7
+[info] opengl: 59.9 fps, per frame 565 draws, 96241 triangles, 99909 vertices, 8.62 ms between frames (at most 13.0, 0 too long), 1.05 on the render thread; 3127 KB of models; at most 706 draws and 723 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.69 ms per block of 10.7 ms, most 1.11, 1.3 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 17.6) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 11.8 (queue 9.2) | gpu 25.9 flip 16.5 busy 16.7 (2%) | 481 calls 82435 tris (peak 108445) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.9 ms (2.0 releases, relock 0.0): other 8.9 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.8 | cpu lists_core3 1.1 lists_core2 1.0 render 2.4 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.8 (120/s max 8.1) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 480 draws, 48.3 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 60.0 fps, per frame 502 draws, 86382 triangles, 89994 vertices, 8.06 ms between frames (at most 11.5, 0 too long), 0.65 on the render thread; 3127 KB of models; at most 656 draws and 590 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.86 ms per block of 10.7 ms, most 1.31, 1.4 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 14.6) | gpu 31.2 flip 16.6 busy 0.0 (0%) | 499 calls 86973 tris (peak 97927) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.8 ms (2.0 releases, relock 0.0): other 8.8 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.9 | cpu lists_core3 0.0 lists_core2 1.2 render 2.1 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.9 (120/s max 7.1) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 500 draws, 38.8 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 59.9 fps, per frame 512 draws, 86810 triangles, 90909 vertices, 8.02 ms between frames (at most 11.9, 0 too long), 0.10 on the render thread; 3127 KB of models; at most 628 draws and 587 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.35, 1.2 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 14.3) | gpu 30.9 flip 16.6 busy 0.0 (0%) | 528 calls 85137 tris (peak 99448) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.8 ms (2.0 releases, relock 0.0): other 8.8 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.8 | cpu lists_core3 0.1 lists_core2 1.3 render 2.3 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.8 (120/s max 8.1) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 528 draws, 52.7 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 60.0 fps, per frame 531 draws, 88594 triangles, 93199 vertices, 7.99 ms between frames (at most 12.9, 0 too long), 0.07 on the render thread; 3127 KB of models; at most 695 draws and 578 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.88 ms per block of 10.7 ms, most 1.36, 1.1 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.7 (queue 14.0) | gpu 30.6 flip 16.6 busy 0.0 (0%) | 637 calls 107622 tris (peak 115144) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 7.6 ms (2.0 releases, relock 0.0): other 7.6 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 9.1 | cpu lists_core3 0.0 lists_core2 1.6 render 2.7 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 9.1 (120/s max 8.7) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 637 draws, 55.8 alpha-tested, HSR flush transitions 1.1 -> 1.1; all scenes 1.1 -> 1.1
+[info] opengl: 59.9 fps, per frame 576 draws, 99607 triangles, 104563 vertices, 8.62 ms between frames (at most 11.4, 0 too long), 0.01 on the render thread; 3127 KB of models; at most 700 draws and 594 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.84 ms per block of 10.7 ms, most 1.35, 1.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.7 (queue 15.1) | gpu 31.7 flip 16.6 busy 0.0 (0%) | 376 calls 65057 tris (peak 90732) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 10.4 ms (2.0 releases, relock 0.0): other 10.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 6.3 | cpu lists_core3 0.0 lists_core2 1.0 render 1.7 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 6.3 (120/s max 6.6) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 376 draws, 22.8 alpha-tested, HSR flush transitions 0.9 -> 0.9; all scenes 0.9 -> 0.9
+[info] opengl: 59.9 fps, per frame 416 draws, 68834 triangles, 70265 vertices, 6.67 ms between frames (at most 9.4, 0 too long), 0.01 on the render thread; 3127 KB of models; at most 570 draws and 565 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.90 ms per block of 10.7 ms, most 1.45, 1.7 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 14.8 (queue 11.2) | gpu 27.9 flip 16.6 busy 0.0 (0%) | 610 calls 95302 tris (peak 109613) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 7.5 ms (2.0 releases, relock 0.0): other 7.5 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 9.2 | cpu lists_core3 1.1 lists_core2 1.4 render 3.3 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 9.2 (120/s max 8.9) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 613 draws, 59.2 alpha-tested, HSR flush transitions 1.6 -> 1.6; all scenes 1.6 -> 1.6
+[info] opengl: 59.9 fps, per frame 627 draws, 98353 triangles, 102849 vertices, 9.67 ms between frames (at most 13.7, 0 too long), 1.69 on the render thread; 3127 KB of models; at most 717 draws and 620 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.89 ms per block of 10.7 ms, most 1.34, 1.2 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 15.9 (queue 11.9) | gpu 28.5 flip 16.6 busy 0.0 (0%) | 555 calls 88472 tris (peak 98244) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.3 ms (2.0 releases, relock 0.0): other 8.3 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.4 | cpu lists_core3 1.1 lists_core2 1.3 render 3.1 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.4 (120/s max 8.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 556 draws, 64.0 alpha-tested, HSR flush transitions 2.0 -> 2.0; all scenes 2.0 -> 2.0
+[info] opengl: 60.0 fps, per frame 550 draws, 87911 triangles, 91649 vertices, 8.26 ms between frames (at most 11.4, 0 too long), 1.45 on the render thread; 3127 KB of models; at most 666 draws and 582 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.4 (queue 14.0) | gpu 30.6 flip 16.6 busy 0.0 (0%) | 511 calls 83708 tris (peak 115431) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 9.1 ms (2.0 releases, relock 0.0): other 9.1 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 7.6 | cpu lists_core3 0.3 lists_core2 1.2 render 2.3 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 7.6 (120/s max 8.4) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 511 draws, 42.1 alpha-tested, HSR flush transitions 1.5 -> 1.5; all scenes 1.5 -> 1.5
+[info] bass: 0.85 ms per block of 10.7 ms, most 1.31, 1.0 voices
+[info] opengl: 59.9 fps, per frame 528 draws, 87144 triangles, 91485 vertices, 7.95 ms between frames (at most 12.7, 0 too long), 0.39 on the render thread; 3127 KB of models; at most 708 draws and 581 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 12.5 (queue 9.7) | gpu 26.4 flip 16.6 busy 0.0 (0%) | 544 calls 87875 tris (peak 115067) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 8.4 ms (2.0 releases, relock 0.0): other 8.4 sleep 0.0 wait 0.0 cs 0.0 file 0.0 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 8.3 | cpu lists_core3 1.3 lists_core2 1.2 render 2.6 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 8.3 (120/s max 8.8) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 543 draws, 64.0 alpha-tested, HSR flush transitions 1.9 -> 1.9; all scenes 1.9 -> 1.9
+[info] bass: 0.89 ms per block of 10.7 ms, most 1.42, 1.5 voices
+[info] opengl: 59.7 fps, per frame 508 draws, 82857 triangles, 86386 vertices, 8.03 ms between frames (at most 12.5, 0 too long), 0.61 on the render thread; 3127 KB of models; at most 680 draws and 593 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.5 fps | frame 16.8 ms (max 23.4) = game 16.8 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 13.8 (queue 12.1) | gpu 29.5 flip 15.7 busy 17.5 (11%) | 343 calls 63280 tris (peak 108379) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 11.0 ms (2.0 releases, relock 0.0): other 10.9 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 5.8 | cpu lists_core3 0.5 lists_core2 0.8 render 1.7 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 5.8 (120/s max 8.5) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 342 draws, 24.1 alpha-tested, HSR flush transitions 1.3 -> 1.3; all scenes 1.3 -> 1.3
+[info] bass: 0.83 ms per block of 10.7 ms, most 1.29, 0.8 voices
+[info] opengl: 59.8 fps, per frame 301 draws, 57461 triangles, 59251 vertices, 5.15 ms between frames (at most 15.7, 0 too long), 0.21 on the render thread; 3127 KB of models; at most 622 draws and 590 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 15.1) | gpu 31.8 flip 16.6 busy 0.0 (0%) | 366 calls 61016 tris (peak 64965) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 11.5 ms (2.0 releases, relock 0.0): other 11.4 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 5.2 | cpu lists_core3 0.0 lists_core2 0.8 render 1.5 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 5.2 (120/s max 4.8) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 367 draws, 31.6 alpha-tested, HSR flush transitions 1.0 -> 1.0; all scenes 1.0 -> 1.0
+[info] bass: 0.80 ms per block of 10.7 ms, most 1.56, 0.2 voices
+[info] opengl: 59.9 fps, per frame 349 draws, 58175 triangles, 59904 vertices, 5.14 ms between frames (at most 15.9, 0 too long), 0.00 on the render thread; 3127 KB of models; at most 415 draws and 303 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 15.6) | gpu 32.3 flip 16.6 busy 0.0 (0%) | 236 calls 46730 tris (peak 60627) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 12.6 ms (2.0 releases, relock 0.0): other 12.5 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 4.0 | cpu lists_core3 0.0 lists_core2 0.6 render 1.1 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 4.0 (121/s max 4.1) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 233 draws, 12.6 alpha-tested, HSR flush transitions 0.9 -> 0.9; all scenes 0.9 -> 0.9
+[info] opengl: 60.0 fps, per frame 210 draws, 43033 triangles, 42756 vertices, 4.08 ms between frames (at most 38.0, 1 too long), 0.01 on the render thread; 3127 KB of models; at most 262 draws and 310 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.72 ms per block of 10.7 ms, most 1.16, 0.2 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 25.5) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.4 (queue 15.6) | gpu 32.2 flip 16.6 busy 0.0 (0%) | 158 calls 33351 tris (peak 43070) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 13.4 ms (2.0 releases, relock 0.0): other 13.0 sleep 0.0 wait 0.0 cs 0.0 file 0.4 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 3.3 | cpu lists_core3 0.0 lists_core2 0.4 render 0.8 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 3.3 (121/s max 3.2) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 157 draws, 0.3 alpha-tested, HSR flush transitions 0.1 -> 0.1; all scenes 0.1 -> 0.1
+[info] opengl: 59.9 fps, per frame 178 draws, 35212 triangles, 33712 vertices, 3.84 ms between frames (at most 29.7, 3 too long), 0.01 on the render thread; 3127 KB of models; at most 314 draws and 250 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.69 ms per block of 10.7 ms, most 1.19, 0.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 15.2) | gpu 31.8 flip 16.6 busy 0.0 (0%) | 346 calls 54264 tris (peak 83203) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 11.7 ms (2.0 releases, relock 0.0): other 11.6 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 5.0 | cpu lists_core3 0.1 lists_core2 0.8 render 1.5 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 5.0 (120/s max 6.3) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 355 draws, 42.9 alpha-tested, HSR flush transitions 1.0 -> 1.0; all scenes 1.0 -> 1.0
+[info] opengl: 59.9 fps, per frame 386 draws, 58812 triangles, 60752 vertices, 5.46 ms between frames (at most 17.0, 1 too long), 0.13 on the render thread; 3127 KB of models; at most 571 draws and 256 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.79 ms per block of 10.7 ms, most 1.28, 0.4 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 15.1) | gpu 31.8 flip 16.6 busy 0.0 (0%) | 338 calls 53161 tris (peak 80417) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 11.8 ms (2.0 releases, relock 0.0): other 11.6 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 4.9 | cpu lists_core3 0.1 lists_core2 0.8 render 1.4 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 4.9 (121/s max 5.8) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 334 draws, 39.5 alpha-tested, HSR flush transitions 1.0 -> 1.0; all scenes 1.0 -> 1.0
+[info] opengl: 60.0 fps, per frame 318 draws, 51416 triangles, 52423 vertices, 4.95 ms between frames (at most 15.5, 0 too long), 0.01 on the render thread; 3127 KB of models; at most 365 draws and 256 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.75 ms per block of 10.7 ms, most 1.23, 0.0 voices
+[info] perf: 59.9 fps | frame 16.7 ms (max 16.8) = game 16.7 (preempted 0.0) + wait 0.0 (fence 0.0) + gil 0.0 | render 16.6 (queue 15.6) | gpu 32.2 flip 16.6 busy 0.0 (0%) | 250 calls 44782 tris (peak 57065) | preempt 0/s wait 0.00 max 0.0 ms
+[info] perf: game blocked 12.5 ms (2.0 releases, relock 0.0): other 12.4 sleep 0.0 wait 0.0 cs 0.0 file 0.1 swap 0.0 preempt 0.0 | lock held: game 0.0 timer 0.0 io 0.0 helper 0.0 main 4.1 | cpu lists_core3 0.0 lists_core2 0.6 render 1.1 timer 0.0 | timers
+[info] perf: textures 0 uploads 0.0 MB (0 on workers, 0.0 ms) | read-backs 0 0.0 MB 0.0 ms | cache 0 hits 0 evictions, 0.0 MB in 0 levels | waits render 0 0.0 ms game 0 0.0 ms | guest blocks 0 0.0 ms
+[info] perf: lock by thread: main 4.1 (121/s max 4.7) | blocks:
+[info] perf: audio renders unlocked 0 0.00 ms locked 0 0.00 ms () | loop unlocked 0 0.00 ms (0.00 ms per run, max 0.00), locked ticks 0 callbacks 0 notifications 0 library calls 0 | bank code 0 runs 0.00 ms (0 native 0 interpreted) 0 instructions 0 decodes | output 0 samples saturated 0 high 0 low
+[info] perf: draw sort on, per frame: largest scene 245 draws, 26.1 alpha-tested, HSR flush transitions 0.9 -> 0.9; all scenes 0.9 -> 0.9
+[info] opengl: 60.0 fps, per frame 192 draws, 38218 triangles, 37392 vertices, 3.84 ms between frames (at most 14.2, 0 too long), 0.00 on the render thread; 3127 KB of models; at most 346 draws and 254 KB of vertices; textures 22173 KB; heap 29216 KB
+[info] bass: 0.54 ms per block of 10.7 ms, most 1.09, 0.2 voices
+[info] bass: music moved to part 62 in 64 ms
+[info] frame 11266: 780 ms, of it pictures waited for 14 times 445 ms, 165 pictures to the GPU 13 ms (563 KB), sound lock 0 ms; 26 pictures not ready
+[info] loading: menu after 780 ms, 26 pictures not ready

@@ -1,0 +1,19 @@
+menu
+wait 300
+press cross
+wait 800
+press cross
+race
+wait 3000
+autopilot
+wait 70000
+shot x1
+wait 65000
+shot x2
+wait 25000
+shot x3
+press cross
+menu
+wait 500
+shot x4
+end

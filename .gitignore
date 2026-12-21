@@ -1,0 +1,33 @@
+# The game: never in git (your own copy from GameTop, see docs/1-game.md)
+/original/
+/livearea/
+/analysis/*
+!/analysis/vita_logs/
+/analysis/vita_logs/*.cfg
+/port/generated/
+/port/analysis_*.json
+*.exe
+*.dll
+*.pak
+*.mo3
+*.tga
+*.jpg
+*.snap
+
+# Builds and results
+/releases/
+/port/build/
+/port/tmp/*
+!/port/tmp/.gitkeep
+*.vpk
+*.elf
+*.velf
+*.pickle
+
+# Programs and their data
+/emu*/
+/tools/
+
+# Mac and Python
+.DS_Store
+__pycache__/
