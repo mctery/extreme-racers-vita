@@ -4,7 +4,24 @@ The figures come from `er.log` on the Vita, with `timing_log=on` in `er.cfg`. `s
 
 ## Version 0.6
 
-Made on 21 Dec 2026: the window backwards ends at its frame (see [The display](2-port.md#the-display)). Otherwise the same as 0.5. `scripts/to_vita.sh vpk` sent it the same day, and the copy on the Vita has the same SHA-256; it has not been installed yet. At the user's request `ux0:/data/ExtremeRacers/` was deleted the same day, so 0.6 is the first version on the Vita that reads the game only from its installer, and the progress starts anew. Its log should show `bass: stream app0:ExtremeRacers/...`.
+Made on 21 Dec 2026: the window backwards ends at its frame (see [The display](2-port.md#the-display)). Otherwise the same as 0.5. `scripts/to_vita.sh vpk` sent it the same day, and the copy on the Vita has the same SHA-256; it was installed later that day. At the user's request `ux0:/data/ExtremeRacers/` was deleted before, so 0.6 is the first version on the Vita that reads the game only from its installer, and the progress started anew.
+
+The user played it on 21 Dec 2026 (`analysis/vita_logs/er_2026-12-21_1454.log`, with `autoexec_2026-12-21_1454.cfg`). The `eboot.bin` read back from `ux0:/app/ERACERS01/` has the SHA-256 of 0.6, the same as in the release.
+
+| | Version 0.6 | Version 0.5 |
+|---|---|---|
+| Game files | From the installer: `bass: stream app0:ExtremeRacers/game/engine_sounds/engine.wav`. The game wrote `game/autoexec.cfg` and `game/logfile.txt` into the new data folder | From the data folder |
+| Start until the main menu | 5.3 s | |
+| `game.pak` in memory after | 3.5 s | 4.0 s |
+| Loading a race | 1.10 s and 0.74 s, then 1.10 s and 0.71 s | 1.4 s and 0.78 s, on another track |
+| In a race | 59.9 to 60 fps in every window of driving after the first, which holds the loading, and no frame too long. In the pause menu 4 single frames of 17 to 32 ms, and once 0.48 s on the game's thread while the picture went on | 59.5 to 60 fps after the first window |
+| Errors | None. The game's own log has the warnings of 0.5, and one more: `textures/worlds/gravel` is missing, as it is from `game.pak` | None |
+
+Both races were on the first track of the championship (`trace05`). Each was left after 45 to 50 seconds of driving, by way of a screen of 50 draws without sound effects, the pause menu, in which the game stayed 3 and 6 minutes at 60 fps. There the game writes `snd_bass_StopSound` into its own log in each frame, 1.6 MB in all; it does so without the port too.
+
+The window backwards was off in both races. In their first 45 seconds the Vita drew about 250 times per frame, as the emulator does on that track without it (240); with it the emulator draws about 410 times. The saved settings had it on afterwards (`game_backview "1"`), so the user switched it on during or after the second race.
+
+A second run the same day (`er_2026-12-21_1505.log`) was one whole race on the second track of the championship (`trace01`) with the window backwards, and the user saw its picture stay in its frame. The Vita drew about 520 times per frame, as 0.5 did on that track with the window backwards (530), and ran at 59.0 to 60 fps while driving with no frame too long; 0.5 had 5 there, up to 38 ms. The start until the main menu took 4.6 s, `game.pak` was in memory after 3.4 s, and the race loaded in 1.33 s and 0.76 s. There were no errors, and no warning that the earlier runs did not have.
 
 ## Version 0.5
 

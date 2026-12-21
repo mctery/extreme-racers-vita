@@ -23,7 +23,7 @@ Version 0.6 of 21 Dec 2026. Menus, the championship of ten races, single races o
 | Start until the main menu | 15 to 20 s | 5.2 s, of which the logo stays 2 |
 | Loading a race | about 30 s | 2.1 s |
 
-Version 0.4 removed a hitch of 0.1 seconds and a gap in the sound when the music of a race begins. Version 0.5 puts the game's files into the installer, so the game is one VPK, and 0.6 makes the window backwards end at its frame on the Vita (tested in the emulator, not yet played on a Vita). See [Results on the Vita](docs/4-on-the-vita.md).
+Version 0.4 removed a hitch of 0.1 seconds and a gap in the sound when the music of a race begins. Version 0.5 puts the game's files into the installer, so the game is one VPK, and 0.6 makes the window backwards end at its frame on the Vita. 0.6 was played on a Vita at 60 fps, and the picture of the window backwards stays in its frame. See [Results on the Vita](docs/4-on-the-vita.md).
 
 ## What you need
 
