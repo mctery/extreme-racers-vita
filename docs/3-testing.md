@@ -27,6 +27,7 @@ The emulator is no measure of speed. It compiles the GPU programs of each new tr
 | The same at normal settings | The window backwards and the race look as with 0.5 |
 | `full_race.txt` with the window backwards | First place in 1:59, a new track and a new car unlocked |
 | `soak.sh` A | Ten races loaded and left, no errors |
+| The installer of the release (`--game-files '' --plain-art`) with the game's folder as innoextract unpacks it, in `ux0:data/ExtremeRacers/` | Menu, race and back to the menu, as with the folder that `scripts/prepare.py` makes |
 | The menus | Unchanged: the change applies only to the box of the window backwards. Applied to every view in a part of the display, it left a dark patch in a corner of the championship page in some runs |
 
 ## Version 0.5

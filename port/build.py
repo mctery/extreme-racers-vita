@@ -1,9 +1,11 @@
 """Builds the port for the Vita with VitaSDK: build.py [--release] [--objects-only] [--only <substring>] [-j N] [--game-files <folder>]
+[--plain-art]
 
 generated/  translated game code (-O1, with --release -O2), src/  runtime and port code (-O2), shaders/gxp  embedded as C arrays.
 Objects are rebuilt when a source or a header it includes changed, or the command that compiles it (kept beside it, .cmd).
 The installer holds the game's files from ../releases/ExtremeRacers/ (scripts/prepare.py) when that folder is there, in
 app0:ExtremeRacers/; --game-files '' leaves them out. Such an installer contains the game: only for the owner's own Vita.
+--plain-art takes the icon and LiveArea of assets/ even when ../livearea/ (made of the game's artwork) is there.
 """
 import argparse, concurrent.futures as cf, glob, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
@@ -93,6 +95,7 @@ def main():
     p.add_argument('--release', action='store_true', help='translated code at -O2')
     p.add_argument('--check-alignment', action='store_true', help='report unaligned floats in the fast functions')
     p.add_argument('--game-files', default='../releases/ExtremeRacers', help="the game's files for the installer, '' for none")
+    p.add_argument('--plain-art', action='store_true', help='icon and LiveArea of assets/, not of ../livearea/')
     a = p.parse_args(); RELEASE[:] = [1] if a.release else []; CHECK[:] = [1] if a.check_alignment else []; TRACE[:] = [t for t in a.trace.split(',') if t]; os.makedirs('build/obj', exist_ok=True); os.makedirs('tmp', exist_ok=True)
     src = [f for f in sorted(glob.glob('src/**/*.cpp', recursive=True)) + glob.glob('src/port/*.c') + [c for c in sorted(glob.glob(JPEG + '**/*.c', recursive=True)) if os.path.basename(c) not in INCLUDED] + sorted(glob.glob(DEFLATE + 'lib/*.c')) + sorted(glob.glob('generated/*/*.cpp')) + shaders()
            if not f.startswith(SKIP) and (not a.only or a.only in f)]
@@ -115,7 +118,7 @@ def main():
     run(BIN + 'vita-make-fself', '-c', '-s', 'build/er.velf', 'build/eboot.bin')
     run(BIN + 'vita-mksfoex', '-s', 'TITLE_ID=ERACERS01', '-s', 'APP_VER=' + version(), '-d', 'ATTRIBUTE2=12', "Extreme Racers",
         'build/param.sfo')
-    root = next(r for r in ART if os.path.exists(r + 'icon0.png'))
+    root = next(r for r in ART if os.path.exists(r + 'icon0.png') and not (a.plain_art and r != 'assets/'))
     art = [a for f in sorted(glob.glob(root + '*.png') + glob.glob(root + 'livearea/**/*.*', recursive=True)) for a in ('-a', '%s=sce_sys/%s' % (f, f[len(root):]))]
     game = sorted(f for f in glob.glob(os.path.join(a.game_files, '**', '*'), recursive=True)
                   if os.path.isfile(f) and not os.path.basename(f).startswith('.')) if a.game_files and os.path.isdir(a.game_files) else []

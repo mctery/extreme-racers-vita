@@ -115,8 +115,9 @@ Once: `loading: menu|race after <ms>` from the last frame of a menu or race to t
 | 0.4 | 21 Dec 2026 | `b3a58cd2081f4cad3c7363cd9cf75443c62a65ab4b020c9d907e445af7086c8d` |
 | 0.5 | 21 Dec 2026 | `ad694df9a661f44f63eae4f96335580c76aeddff61128a48228f9a6e65996a79`, 45.6 MB with the game's files |
 | 0.6 | 21 Dec 2026 | `9937be95f8ef6445531c6c35f37afbc97a7f87dbb66ccb8b465998d38d25d41e` |
+| 0.6, release on GitHub | 21 Dec 2026 | `8b00fb8e72974f5bcc4d18a006b52753ebdd632d8d28d90aa155adcba8dbf7f9`, without the game's files, plain pictures, the same `eboot.bin` |
 
-`releases/ExtremeRacers.vpk` is the newest, `releases/old/` holds the others. The installers are not published (see [Rights](1-game.md#rights)). None of the versions reads new settings from `er.cfg`, so the data folder on the Vita stays as it is when a new version is installed. The settings and the progress are in `ux0:data/ExtremeRacers/game/autoexec.cfg`.
+`releases/ExtremeRacers.vpk` is the newest, `releases/old/` holds the others. Only the installer of the release, without the game's files, is published (see [Rights](1-game.md#rights)). None of the versions reads new settings from `er.cfg`, so the data folder on the Vita stays as it is when a new version is installed. The settings and the progress are in `ux0:data/ExtremeRacers/game/autoexec.cfg`.
 
 ## Sending files
 

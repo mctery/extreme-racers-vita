@@ -28,6 +28,7 @@ cp build/er.vpk ../releases/ExtremeRacers.vpk
 
 - The version number is `s_version` in `port/src/port/main.cpp`; `build.py` writes it into the installer.
 - `build.py` puts the game's files from `releases/ExtremeRacers/` into the installer, in `app0:ExtremeRacers/` (45.6 MB in all). `--game-files ''` leaves them out; then they have to be in `ux0:data/ExtremeRacers/` (`scripts/to_vita.sh data`). An installer with the game's files is for your own Vita only.
+- `--plain-art` takes the icon and LiveArea of `port/assets/`, drawn by `scripts/plain_art.py`, even when `livearea/` is there. The installer of a release is built with `--game-files '' --plain-art`.
 - After a change of `NATIVE` in `generate_er.py`, that module has to be generated again.
 - `build.py` takes the icon and LiveArea from `livearea/` if it is there, else the plain ones from `port/assets/`. `scripts/livearea.py original/raw/app/game/game.pak livearea` makes them from the game's own menu picture, for your own Vita only.
 - `scripts/to_vita.sh vpk|data|log|check [address]`: the address of the Vita's FTP server is the second argument.
@@ -59,6 +60,7 @@ In `ux0:data/ExtremeRacers/er.cfg`, one per line:
 | `to_vita.sh` | Sends the installer and the files to the Vita and compares them, gets the log |
 | `libopenmpt.sh` | Builds libopenmpt for the Vita |
 | `livearea.py` | Bubble icon and LiveArea from the game's menu picture |
+| `plain_art.py` | The plain icon and LiveArea in `port/assets/`, without the game's artwork |
 | `replay.py`, `a9.py`, `loadtime.c` | The estimate of the main thread on the Vita's processor ([Speed](3-testing.md#speed)) |
 | `check_native.sh`, `probe_guest.py`, `memdiff.py` | Native against translated functions, by the memory they leave |
 | `decompile.sh`, `ghidra/` | Ghidra without its window: decompiles a program into a C file |
