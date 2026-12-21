@@ -3,7 +3,7 @@
   "tid": "ERACERS01",
   "n": "Extreme Racers",
   "d": "An unofficial native port of Extreme Racers, a free racing game for Windows from GameTop, released in 2008. The game files from GameTop's installer are required.",
-  "ld": "Extreme Racers is a racing game for Windows from 2008, given away for free by GameTop. It has five tracks and five cars, and a race is three laps against five rivals. In the championship of ten races, new tracks and cars open up as races are won. A nitro boost gives the car extra speed.",
+  "ld": "Extreme Racers is a racing game for Windows from 2008 that GameTop gave away for free. It has five tracks and five cars, and a race is three laps against five rivals. In the championship of ten races, new tracks and cars open up as races are won. A nitro boost gives the car extra speed.",
   "aids": [
     "mctery"
   ],
@@ -13,7 +13,7 @@
   ],
   "v": "0.6",
   "vd": "2026-12-21",
-  "req": "A PS Vita with HENkaku or Enso, and VitaShell.\nYour own copy of Extreme Racers, from the installer extreme_racers.exe that GameTop gives away on its website. Install it on a Windows PC, or unpack it with innoextract.\nThe game folder must be copied to ux0:data/ExtremeRacers/. After copying, the file ux0:data/ExtremeRacers/game.exe must exist.\nApproximately 50 MB of free space on the memory card.\nCapUnlocker is optional. It allows the port to use the fourth CPU core.",
+  "req": "A PS Vita with HENkaku or Enso, and VitaShell.\nYour own copy of Extreme Racers, from the installer extreme_racers.exe that GameTop gave away on its website. Install it on a Windows PC, or unpack it with innoextract.\nThe game folder must be copied to ux0:data/ExtremeRacers/. After copying, the file ux0:data/ExtremeRacers/game.exe must exist.\nApproximately 50 MB of free space on the memory card.\nCapUnlocker is optional. It allows the port to use the fourth CPU core.",
   "sz": 3153549,
   "st": "Verified",
   "l": [

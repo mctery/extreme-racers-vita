@@ -2,7 +2,7 @@
 
 A native PS Vita port of Extreme Racers, a free Windows racing game of 2008 from GameTop, made with the Cipher Game Engine. The game's x86 code is translated to C++ ahead of time and compiled for the Vita's ARM processor. OpenGL, the sound library BASS and the parts of Windows that the game uses are replaced by native code. Nothing is emulated while you play.
 
-This is an unofficial fan port, made without permission from GameTop. This repository holds no game files, no translated game code and no decompiled code. The installer in the [releases](https://github.com/mctery/extreme-racers-vita/releases) holds no game files either, but it contains the game's code, translated. Either way you need the game's own files, from the installer that GameTop gives away. See [The game, its files and its rights](docs/1-game.md).
+This is an unofficial fan port, made without permission from GameTop. This repository holds no game files, no translated game code and no decompiled code. The installer in the [releases](https://github.com/mctery/extreme-racers-vita/releases) holds no game files either, but it contains the game's code, translated. Either way you need the game's own files, from GameTop's installer. GameTop gave the game away on its website, but its page for it answered 404 on 21 Dec 2026. See [The game, its files and its rights](docs/1-game.md).
 
 ## Install the release
 

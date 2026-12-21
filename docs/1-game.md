@@ -2,7 +2,7 @@
 
 ## The game
 
-Extreme Racers is a racing game for Windows from GameTop, of 2008. GameTop gives it away on its website. It has five tracks, five cars and a championship of ten races; tracks and cars open up as races are won. A race has three laps against five rivals.
+Extreme Racers is a racing game for Windows from GameTop, of 2008. GameTop gave it away on its website. On 21 Dec 2026 its pages for the game answered 404 and the user found it no longer offered; GameTop's page on itch.io does not have it either. It has five tracks, five cars and a championship of ten races; tracks and cars open up as races are won. A race has three laps against five rivals.
 
 ## Files
 
@@ -58,7 +58,7 @@ REA for the imports, exports and a first look; Ghidra 12.2 to decompile all func
 
 ## Rights
 
-The copyright notice of the installer names GameTop Pte. Ltd. That the game is free does not allow others to give it away or to publish works made from it, and the terms on GameTop's website give no such right. The owner of the engine may have rights in it as well. Nobody at GameTop has been contacted (support@gametop.com).
+The copyright notice of the installer names GameTop Pte. Ltd. That the game was free, or that GameTop no longer offers it, does not allow others to give it away or to publish works made from it, and the terms on GameTop's website give no such right. The owner of the engine may have rights in it as well. Nobody at GameTop has been contacted (support@gametop.com).
 
 So this repository holds only the port's own code. The releases on GitHub hold an installer built without the game's files and with the port's own pictures (`build.py --game-files '' --plain-art`), as the SuperChix '76 port does. It contains the game's code, translated, and is published without GameTop's permission. Not in git, and not to be given to anyone:
 
@@ -78,4 +78,5 @@ An entry for the [PSVitaAlive](https://github.com/VegettoSan/PSVitaAlive) store 
 - The installer contains the game's code, translated, without GameTop's permission. The store accepts only files that the sender may share, so it may refuse or remove the entry, and GameTop may ask for it to be removed.
 - On 21 Dec 2026 the store's catalog had neither the ID `extreme-racers` nor the Title ID `ERACERS01`. The author `mctery` is there already, and `ports` with `racing` are official categories.
 - The store looks for new releases of this repository by itself and passes them on to everyone who has the port, when the tag is a plain higher version number such as `v0.7` and the release has exactly one `.vpk` file. So publish a release only after it was played on a Vita. The store then copies the installer to archive.org and points its link there.
+- On 21 Dec 2026 the user asked for an installer with the game's files in the store, so that the game plays at once. That was declined: it gives the whole game away, and the store copies each installer to archive.org. It would need GameTop's permission.
 - To send it, put `psvitaalive/apps/extreme-racers.json` into `apps/` of the fork `mctery/PSVitaAlive` and open a pull request against `main` that says openly that GameTop has not given permission. The icon works only while this repository is public.
