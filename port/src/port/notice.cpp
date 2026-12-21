@@ -145,7 +145,7 @@ void notice(const std::string& title, const std::string& text)
 // pf::fatal calls this before it ends the program.
 void showFatal(const char* message)
 {
-    notice("SuperChix '76 stopped", std::string(message) + "\n\nMore about it is in ux0:data/SuperChix76/sc76.log.");
+    notice("Extreme Racers stopped", std::string(message) + "\n\nMore about it is in ux0:data/ExtremeRacers/er.log.");
 }
 
 }

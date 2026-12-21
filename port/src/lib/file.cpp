@@ -24,8 +24,8 @@ namespace win32
 
 // Guest current directory: "X:\" plus components, always ending in a backslash.
 static std::string s_currentDirectory = "C:\\";
-static std::string s_dataDirectory = "ux0:data/SuperChix76/";
-static std::string s_cdDirectory = "ux0:data/SuperChix76/";
+static std::string s_dataDirectory = "ux0:data/ExtremeRacers/";
+static std::string s_cdDirectory = "ux0:data/ExtremeRacers/";
 // Read-only files under the names of the data folder, for what the data folder does not have (the game in the installer).
 // Empty: none. Whatever is written goes to the data folder.
 static std::string s_baseDirectory;

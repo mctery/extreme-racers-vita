@@ -17,7 +17,7 @@ extern NativeHook g_nativeHook;
 
 }
 
-// This port has no call hook, but translated=1 in sc76.cfg runs the translated bodies, so that the results of the two can be
+// This port has no call hook, but translated=1 in er.cfg runs the translated bodies, so that the results of the two can be
 // compared (../scripts/compare.py).
 namespace rc { extern bool g_translated; }
 #define RC_NATIVE(address, native, guest) (__builtin_expect(rc::g_translated, 0) ? guest(app, cpu) : native(app, cpu))

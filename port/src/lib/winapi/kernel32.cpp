@@ -806,7 +806,7 @@ static bool isExecutableName(LPCSTR name)
 {
     const char* base = strrchr(name, '\\');
     base = base ? base + 1 : name;
-    return strcasecmp(base, "hotchix2.exe") == 0 || strcasecmp(base, "hotchix2") == 0;
+    return strcasecmp(base, "game.exe") == 0 || strcasecmp(base, "game") == 0;
 }
 
 HMODULE GetModuleHandleA(WinApplication* app, x86::CPU& cpu,

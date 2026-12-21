@@ -76,7 +76,7 @@ static inline __m128i _mm_adds_epi16(__m128i a, __m128i b)
 
 static inline __m128i _mm_andnot_si128(__m128i a, __m128i b) { return vbicq_u8(b, a); }
 
-// Added for SuperChix '76: unsigned saturating adds/subtracts and word compares.
+// Added beyond UG1VITA: unsigned saturating adds/subtracts and word compares.
 static inline __m128i _mm_adds_epu8(__m128i a, __m128i b) { return vqaddq_u8(a, b); }
 
 static inline __m128i _mm_adds_epu16(__m128i a, __m128i b)

@@ -1,4 +1,4 @@
-// Windows functions SuperChix '76 needs beyond the UG1VITA runtime. There is no shell, network, mixer or second
+// Windows functions beyond the UG1VITA runtime. There is no shell, network, mixer or second
 // process on the Vita: those calls report that, as Windows does when the service is missing.
 #include "preload.h"
 #include <winapi/extra.h>

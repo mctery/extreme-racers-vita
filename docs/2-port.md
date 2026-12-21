@@ -1,6 +1,6 @@
 # How the port works
 
-The game's five program files are translated function by function from x86 to C++ (`port/generate_er.py`, with the recompiler of UG1VITA in `port/recompiler/`). That gives 2,625 functions in `port/generated/`, compiled for the Vita's ARM processor. The translated code runs on a runtime that answers the game's Windows calls (`port/src/lib/`, from UG1VITA and the SuperChix '76 port) and on a layer for the Vita's hardware (`port/src/platform/`: GPU, threads, cores, log, settings). What is particular to this game is in `port/src/port/`.
+The game's five program files are translated function by function from x86 to C++ (`port/generate_er.py`, with the recompiler of UG1VITA in `port/recompiler/`). That gives 2,625 functions in `port/generated/`, compiled for the Vita's ARM processor. The translated code runs on a runtime that answers the game's Windows calls (`port/src/lib/`, from UG1VITA, with additions) and on a layer for the Vita's hardware (`port/src/platform/`: GPU, threads, cores, log, settings). What is particular to this game is in `port/src/port/`.
 
 56 of the game's functions also have a native version, written in C++ for speed or to change what they do. They are listed under `NATIVE` in `generate_er.py`. The translated versions stay in the program: `translated=on` in `er.cfg` uses them, to compare.
 

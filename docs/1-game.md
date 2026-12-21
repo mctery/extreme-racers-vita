@@ -60,7 +60,7 @@ REA for the imports, exports and a first look; Ghidra 12.2 to decompile all func
 
 The copyright notice of the installer names GameTop Pte. Ltd. That the game was free, or that GameTop no longer offers it, does not allow others to give it away or to publish works made from it, and the terms on GameTop's website give no such right. The owner of the engine may have rights in it as well. Nobody at GameTop has been contacted (support@gametop.com).
 
-So this repository holds only the port's own code. The releases on GitHub hold an installer built without the game's files and with the port's own pictures (`build.py --game-files '' --plain-art`), as the SuperChix '76 port does. It contains the game's code, translated, and is published without GameTop's permission. Not in git, and not to be given to anyone:
+So this repository holds only the port's own code. The releases on GitHub hold an installer built without the game's files and with the port's own pictures (`build.py --game-files '' --plain-art`). It contains the game's code, translated, and is published without GameTop's permission. Not in git, and not to be given to anyone:
 
 - the game's files (`original/`, `releases/ExtremeRacers/`);
 - the translated game code (`port/generated/`) and what the translator found in the game (`port/analysis_*.json`);
@@ -70,13 +70,13 @@ So this repository holds only the port's own code. The releases on GitHub hold a
 
 An installer with the game's files would need GameTop's permission.
 
-The four pictures in `docs/images/`, taken in the emulator, show the game's artwork. They are public by the user's decision of 22 Dec 2026, as the pictures of SuperChix '76 are.
+The four pictures in `docs/images/`, taken in the emulator, show the game's artwork. They are public by the user's decision of 22 Dec 2026.
 
 ## PSVitaAlive store
 
 An entry for the [PSVitaAlive](https://github.com/VegettoSan/PSVitaAlive) store is ready in `psvitaalive/`, made at the user's request on 21 Dec 2026 in the format of the store's [App JSON Generator](https://vegettosan.github.io/PSVitaAlive/tools/app-generator/index.html). It has not been sent.
 
-- It links only to the installer of the release `v0.6` and to this repository. The icon is the port's own (`port/assets/icon0.png`); the four pictures of the game are those in `docs/images/`. The description follows the shorter one of SuperChix '76: four sentences about the game, without the frame rate.
+- It links only to the installer of the release `v0.6` and to this repository. The icon is the port's own (`port/assets/icon0.png`); the four pictures of the game are those in `docs/images/`. The description is four sentences about the game, without the frame rate.
 - The installer contains the game's code, translated, without GameTop's permission. The store accepts only files that the sender may share, so it may refuse or remove the entry, and GameTop may ask for it to be removed.
 - On 21 Dec 2026 the store's catalog had neither the ID `extreme-racers` nor the Title ID `ERACERS01`. The author `mctery` is there already, and `ports` with `racing` are official categories.
 - The store looks for new releases of this repository by itself and passes them on to everyone who has the port, when the tag is a plain higher version number such as `v0.7` and the release has exactly one `.vpk` file. So publish a release only after it was played on a Vita. The store then copies the installer to archive.org and points its link there.

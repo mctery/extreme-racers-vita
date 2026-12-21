@@ -1,4 +1,4 @@
-#define BUILD  "SuperChix port"
+#define BUILD  "Extreme Racers port"
 #define INLINE  __inline__ __attribute__((always_inline))
 #define THREAD_LOCAL
 #define PACKAGE_NAME  "libjpeg-turbo"

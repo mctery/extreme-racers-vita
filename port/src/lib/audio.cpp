@@ -250,7 +250,7 @@ void AudioDevice::run()
     x86::reg32 fullScale = 0;
     x86::reg32 saturated = 0;
     // audio_dump=1 writes what is played to audio.raw in the data folder (16-bit stereo at the output rate), for tests.
-    FILE* dump = pf::Config::getBool("audio_dump", false) ? fopen("ux0:data/SuperChix76/audio.raw", "wb") : nullptr;
+    FILE* dump = pf::Config::getBool("audio_dump", false) ? fopen("ux0:data/ExtremeRacers/audio.raw", "wb") : nullptr;
     // Volumes of the music and of everything else, in percent of what the game asks for.
     const x86::sreg32 music = volumeSetting("music_volume"), effects = volumeSetting("effects_volume");
     while (m_running)

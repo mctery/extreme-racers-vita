@@ -923,7 +923,7 @@ BOOL SystemParametersInfoA(WinApplication* app, x86::CPU& cpu,
     case 0x11:  // SPI_SETSCREENSAVEACTIVE
         s_screenSaverActive = uiParam ? 1 : 0;
         return 1;
-    case 0x30:  // SPI_GETWORKAREA: the screen. SuperChix '76 reads and sets it on its way out, to make Windows tidy the desktop.
+    case 0x30:  // SPI_GETWORKAREA: the screen. Some games read and set it on their way out, to make Windows tidy the desktop.
         if (!pvParam)
             return 0;
         static_cast<x86::sreg32*>(pvParam)[0] = static_cast<x86::sreg32*>(pvParam)[1] = 0;

@@ -24,7 +24,7 @@ struct Block
     int         sizeClass;  // -1 for a large block
 };
 
-// The live blocks by address, which is a multiple of 16 and not 0. SuperChix '76 has 37,000 of them in a race and allocates and
+// The live blocks by address, which is a multiple of 16 and not 0. A game can have tens of thousands of them in a race and allocates and
 // frees 60,000 while a track loads: places one behind the other in memory, a power of two of them and at most half taken.
 class BlockTable
 {

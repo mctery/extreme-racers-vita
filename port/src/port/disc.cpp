@@ -1,4 +1,4 @@
-// There is no disc: the runtime's questions about drive D: (added for SuperChix '76) are answered so.
+// There is no disc: the runtime's questions about drive D: are answered so.
 #include <winapi/extra.h>
 #include <platform/jobs.h>
 namespace win32 { namespace disc

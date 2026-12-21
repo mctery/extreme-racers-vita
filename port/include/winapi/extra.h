@@ -1,6 +1,6 @@
 #ifndef WINAPI_EXTRA_H_
 #define WINAPI_EXTRA_H_
-// Windows functions SuperChix '76 needs beyond the UG1VITA runtime (src/port/winapi_extra.cpp, wave.cpp).
+// Windows functions beyond the UG1VITA runtime (src/port/winapi_extra.cpp, wave.cpp).
 #include <x86.h>
 #include <string>
 #include <vector>

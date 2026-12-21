@@ -72,4 +72,4 @@ In `ux0:data/ExtremeRacers/er.cfg`, one per line:
 
 - Work in the emulators, not on the Vita, until a change is tested. Two emulators at once are the most a Mac with 8 GB can take.
 - `port/tmp/` holds test results and the snapshots of version 0.1 in race 1 (`snaps/r0` to `r3` with `er.elf`).
-- The Python environment and VitaSDK of the owner are shared with the SuperChix '76 port: `tools/venv` and `tools/vitasdk` are links to it.
+- On the owner's computer `tools/venv` and `tools/vitasdk` are links to a copy shared with another project.

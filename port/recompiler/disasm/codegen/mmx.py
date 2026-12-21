@@ -62,7 +62,7 @@ cg_pmaddwd = _binary('_mm_madd_epi16')
 cg_punpcklbw = _binary('_mm_unpacklo_epi8')
 cg_punpcklwd = _binary('_mm_unpacklo_epi16')
 cg_punpckldq = _binary('_mm_unpacklo_epi32')
-# Added for SuperChix '76 (DiLtMMX.c, texture blits): unsigned saturating adds/subtracts and word compares.
+# Added beyond UG1VITA: unsigned saturating adds/subtracts and word compares.
 cg_paddusb = _binary('_mm_adds_epu8')
 cg_paddusw = _binary('_mm_adds_epu16')
 cg_psubusw = _binary('_mm_subs_epu16')

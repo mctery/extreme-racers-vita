@@ -36,6 +36,6 @@
 #error "Unknown compiler"
 #endif
 
-/* SuperChix port: Vita3K, the emulator the port is tested in, does not know VSUBHN.  These two instructions give the same. */
+/* Extreme Racers port: Vita3K, the emulator the port is tested in, does not know VSUBHN.  These two instructions give the same. */
 #include <arm_neon.h>
 #define vsubhn_s32(a, b)  vshrn_n_s32(vsubq_s32(a, b), 16)
