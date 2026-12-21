@@ -2,6 +2,13 @@
 
 A native PS Vita port of Extreme Racers, a free Windows racing game of 2008 from GameTop, made with the Cipher Game Engine. The game's x86 code is translated to C++ ahead of time and compiled for the Vita's ARM processor. OpenGL, the sound library BASS and the parts of Windows that the game uses are replaced by native code. Nothing is emulated while you play.
 
+| | |
+|---|---|
+| ![The championship page](docs/images/menu.jpg) | ![A race on the first track](docs/images/race.jpg) |
+| ![A race with the window backwards](docs/images/mirror.jpg) | ![The end of a race](docs/images/finish.jpg) |
+
+Pictures from Vita3K at 960x544, the size of the Vita's display.
+
 This is an unofficial fan port, made without permission from GameTop. This repository holds no game files, no translated game code and no decompiled code. The installer in the [releases](https://github.com/mctery/extreme-racers-vita/releases) holds no game files either, but it contains the game's code, translated. Either way you need the game's own files, from GameTop's installer. GameTop gave the game away on its website, but its page for it answered 404 on 21 Dec 2026. See [The game, its files and its rights](docs/1-game.md).
 
 ## Install the release
@@ -16,14 +23,16 @@ The hint for the nitro then says SPACE instead of Circle: only `scripts/prepare.
 
 Version 0.6 of 21 Dec 2026. Menus, the championship of ten races, single races on all five tracks, options, pause and saving work. The picture fills the Vita's display at 960x544 without being stretched, and the graphics settings are fixed at the best.
 
-| Measured on a Vita | Version 0.1 | Version 0.4 |
-|---|---|---|
-| Frame rate in a race | 18 to 55 fps | 60 fps through a whole race |
-| Main thread per frame | 18 to 56 ms | 7 to 10 ms on average, at most 14 |
-| Start until the main menu | 15 to 20 s | 5.2 s, of which the logo stays 2 |
-| Loading a race | about 30 s | 2.1 s |
+| Measured on a Vita | Version 0.1 | Version 0.4 | Version 0.6 |
+|---|---|---|---|
+| Frame rate in a race | 18 to 55 fps | 60 fps through a whole race | 59 to 60 fps, with the window backwards as well |
+| Main thread per frame | 18 to 56 ms | 7 to 10 ms on average, at most 14 | Not measured |
+| Start until the main menu | 15 to 20 s | 5.2 s, of which the logo stays 2 | 4.6 to 5.3 s |
+| Loading a race | about 30 s | 2.1 s | 1.8 to 2.1 s |
 
 Version 0.4 removed a hitch of 0.1 seconds and a gap in the sound when the music of a race begins. Version 0.5 puts the game's files into the installer, so the game is one VPK, and 0.6 makes the window backwards end at its frame on the Vita. 0.6 was played on a Vita at 60 fps, and the picture of the window backwards stays in its frame. See [Results on the Vita](docs/4-on-the-vita.md).
+
+An entry for the [PSVitaAlive](https://github.com/VegettoSan/PSVitaAlive) store is ready in `psvitaalive/`. It has not been sent.
 
 ## What you need
 
@@ -71,7 +80,7 @@ There is no mouse pointer. The options page lists these buttons in place of the 
 | `port/` | The port: `src/`, `include/`, `recompiler/`, `shaders/`, `tests/`, `assets/` | Yes |
 | `port/generated/`, `port/analysis_*.json` | Translated game code, and what the translator found in the game | No |
 | `port/build/`, `port/tmp/` | Compiled files, test results | No |
-| `docs/` | Documents | Yes |
+| `docs/` | Documents, and pictures of the game for this page (`docs/images/`) | Yes |
 | `psvitaalive/` | Entry for the PSVitaAlive store, with its icon. Not sent yet | Yes |
 | `scripts/` | Preparing, installing, measuring, decompiling | Yes |
 | `analysis/` | Decompiled code and strings of the game (not in git), logs from a Vita (`vita_logs/`, in git) | Partly |

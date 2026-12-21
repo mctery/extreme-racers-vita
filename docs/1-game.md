@@ -70,6 +70,8 @@ So this repository holds only the port's own code. The releases on GitHub hold a
 
 An installer with the game's files would need GameTop's permission.
 
+The four pictures in `docs/images/`, taken in the emulator, show the game's artwork. They are public by the user's decision of 22 Dec 2026, as the pictures of SuperChix '76 are.
+
 ## PSVitaAlive store
 
 An entry for the [PSVitaAlive](https://github.com/VegettoSan/PSVitaAlive) store is ready in `psvitaalive/`, made at the user's request on 21 Dec 2026 in the format of the store's [App JSON Generator](https://vegettosan.github.io/PSVitaAlive/tools/app-generator/index.html). It has not been sent.
