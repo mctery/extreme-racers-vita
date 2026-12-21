@@ -76,7 +76,7 @@ The four pictures in `docs/images/`, taken in the emulator, show the game's artw
 
 An entry for the [PSVitaAlive](https://github.com/VegettoSan/PSVitaAlive) store is ready in `psvitaalive/`, made at the user's request on 21 Dec 2026 in the format of the store's [App JSON Generator](https://vegettosan.github.io/PSVitaAlive/tools/app-generator/index.html). It has not been sent.
 
-- It links only to the installer of the release `v0.6` and to this repository. The icon is the port's own (`port/assets/icon0.png`); there are no pictures of the game. The description follows the shorter one of SuperChix '76: four sentences about the game, without the frame rate.
+- It links only to the installer of the release `v0.6` and to this repository. The icon is the port's own (`port/assets/icon0.png`); the four pictures of the game are those in `docs/images/`. The description follows the shorter one of SuperChix '76: four sentences about the game, without the frame rate.
 - The installer contains the game's code, translated, without GameTop's permission. The store accepts only files that the sender may share, so it may refuse or remove the entry, and GameTop may ask for it to be removed.
 - On 21 Dec 2026 the store's catalog had neither the ID `extreme-racers` nor the Title ID `ERACERS01`. The author `mctery` is there already, and `ports` with `racing` are official categories.
 - The store looks for new releases of this repository by itself and passes them on to everyone who has the port, when the tag is a plain higher version number such as `v0.7` and the release has exactly one `.vpk` file. So publish a release only after it was played on a Vita. The store then copies the installer to archive.org and points its link there.

@@ -30,5 +30,11 @@
       "u": "https://github.com/mctery/extreme-racers-vita"
     }
   ],
-  "ic": "https://raw.githubusercontent.com/mctery/extreme-racers-vita/main/psvitaalive/media/icon0.png"
+  "ic": "https://raw.githubusercontent.com/mctery/extreme-racers-vita/main/psvitaalive/media/icon0.png",
+  "ss": [
+    "https://raw.githubusercontent.com/mctery/extreme-racers-vita/main/docs/images/race.jpg",
+    "https://raw.githubusercontent.com/mctery/extreme-racers-vita/main/docs/images/mirror.jpg",
+    "https://raw.githubusercontent.com/mctery/extreme-racers-vita/main/docs/images/finish.jpg",
+    "https://raw.githubusercontent.com/mctery/extreme-racers-vita/main/docs/images/menu.jpg"
+  ]
 }
