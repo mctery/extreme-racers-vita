@@ -14,10 +14,27 @@ The tests run in Vita3K on a Mac, with scripts. `port/play.sh <tag> [seconds]` i
 | `same.sh` | Pictures of the native functions against the translated ones |
 | `snaps.sh`, `loads.sh` | Snapshots of races and of loading for `scripts/replay.py` |
 | `bundled.sh` | The game's files only in the installer, an empty data folder: a short race and back to the menu. Checks that the written files land in the data folder and that nothing in the installer's folder changes |
+| `unpack.sh` | Only GameTop's installer in an empty data folder, no game files in the port's installer: the port unpacks the game, then a short race and back to the menu. Checks that the unpacked files are the same as `releases/ExtremeRacers/` and that no `.part` file is left |
 
 `scripts/check_native.sh` runs the same frames with native and with translated functions and compares the game's memory afterwards.
 
 The emulator is no measure of speed. It compiles the GPU programs of each new track as it meets them, so the first seconds on a track can be slow there, and the first race often stands still for a second ("Server time glitch" in the log).
+
+## Version 0.7
+
+Made on 22 Dec 2026: the port unpacks the game from GameTop's installer and makes the hint for the nitro (see [Files and loading](2-port.md#files-and-loading)).
+
+| Test | Result |
+|---|---|
+| `installer.cpp` built for the Mac, on an empty folder | The eight files and the hint the same, byte for byte, as `releases/ExtremeRacers/`, in 1.8 s. A second run unpacked nothing, in 0.2 s |
+| `tests/unpack.sh` | Unpacked 8 of 8 files in 4.8 to 12 s (slower with both emulators running), hint made, menu, race and back. No `.part` left |
+| The first `unpack.sh` | The emulator crashed before the menu. With only `game.exe` to unpack it crashed too; with only the hint to make it did not. Cause: the progress picture was freed while the emulator still showed it. Fixed as described in [Files and loading](2-port.md#files-and-loading); the log then says when the picture was freed, after the game's first frame |
+| `game.pak` and `uix86.dll` missing, installer there | 2 of 8 files unpacked, then menu, race and back |
+| A wrong `extreme_racers.exe` of 1 MB | The message "The game could not be unpacked" with the reason, then the port stops |
+| A long path and a hash of 128 characters on the message screen | Broken over lines instead of running off the screen |
+| `tests/bundled.sh` | Menu, race and back to the menu, no unpacking |
+| `full_race.txt` with the window backwards | First place in 1:59, a new track and a new car unlocked, as before |
+| `build.py --release` | 257 objects, no warnings |
 
 ## After version 0.6
 

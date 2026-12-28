@@ -44,31 +44,60 @@ void block(uint32_t h[8], const uint8_t* p)
 
 }
 
-std::string sha256Hex(const uint8_t* data, size_t size)
+Sha256::Sha256()
 {
-    uint32_t h[8] = { 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19 };
-    size_t offset = 0;
-    for (; offset + 64 <= size; offset += 64)
-        block(h, data + offset);
+    static const uint32_t initial[8] = { 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19 };
+    memcpy(m_h, initial, sizeof(m_h));
+}
+
+void Sha256::add(const uint8_t* data, size_t size)
+{
+    m_size += size;
+    if (m_used)
+    {
+        const size_t take = size < 64 - m_used ? size : 64 - m_used;
+        memcpy(m_buffer + m_used, data, take);
+        m_used += take;
+        data += take;
+        size -= take;
+        if (m_used < 64)
+            return;
+        block(m_h, m_buffer);
+        m_used = 0;
+    }
+    for (; size >= 64; data += 64, size -= 64)
+        block(m_h, data);
+    memcpy(m_buffer, data, size);
+    m_used = size;
+}
+
+std::string Sha256::hex()
+{
     uint8_t tail[128] = {};
-    const size_t rest = size - offset;
-    memcpy(tail, data + offset, rest);
-    tail[rest] = 0x80;
-    const size_t tailSize = rest < 56 ? 64 : 128;
-    const uint64_t bits = uint64_t(size) * 8;
+    memcpy(tail, m_buffer, m_used);
+    tail[m_used] = 0x80;
+    const size_t tailSize = m_used < 56 ? 64 : 128;
+    const uint64_t bits = m_size * 8;
     for (int i = 0; i < 8; ++i)
         tail[tailSize - 1 - i] = uint8_t(bits >> (8 * i));
-    block(h, tail);
+    block(m_h, tail);
     if (tailSize == 128)
-        block(h, tail + 64);
+        block(m_h, tail + 64);
     static const char digits[] = "0123456789abcdef";
     std::string hex;
-    for (uint32_t word : h)
+    for (uint32_t word : m_h)
     {
         for (int shift = 28; shift >= 0; shift -= 4)
             hex += digits[(word >> shift) & 15];
     }
     return hex;
+}
+
+std::string sha256Hex(const uint8_t* data, size_t size)
+{
+    Sha256 sha;
+    sha.add(data, size);
+    return sha.hex();
 }
 
 }

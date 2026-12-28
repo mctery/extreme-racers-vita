@@ -11,6 +11,7 @@ ART = ('../livearea/', 'assets/')
 JPEG = 'src/third_party/jpeg/'
 INCLUDED = ('jdcolext.c', 'jdcol565.c', 'jdmrgext.c', 'jdmrg565.c', 'jstdhuff.c', 'jdcolext-neon.c', 'jdmrgext-neon.c')
 DEFLATE = 'src/third_party/libdeflate/'
+LZMA = 'src/third_party/lzma/'
 SKIP = ('src/platform/pgo', 'src/lib/winapi/imports.cpp', 'src/lib/winapi/dinput', 'src/lib/winapi/iforce2')
 LIBS = ('-lstdc++ -lSceGxm_stub -lSceDisplay_stub -lSceCtrl_stub -lSceTouch_stub -lSceCommonDialog_stub -lSceAppUtil_stub '
         '-lSceAudio_stub -lScePower_stub -lSceRtc_stub -lSceLibKernel_stub -lSceKernelThreadMgr_stub -lSceSysmem_stub '
@@ -54,7 +55,7 @@ def job(src):
     obj = 'build/obj/' + src.replace('/', '__').rsplit('.', 1)[0] + ('.trace.o' if traced else '.check.o' if check else
                                                                      '.O2.o' if release else '.o')
     if src.startswith(JPEG): cmd = [BIN + 'arm-vita-eabi-gcc', '-O3', '-w', '-I' + JPEG[:-1]] + COMMON
-    elif src.startswith(DEFLATE): cmd = [BIN + 'arm-vita-eabi-gcc', '-O3', '-w'] + COMMON
+    elif src.startswith(DEFLATE) or src.startswith(LZMA): cmd = [BIN + 'arm-vita-eabi-gcc', '-O3', '-w'] + COMMON
     elif src.endswith('.c'): cmd = [BIN + 'arm-vita-eabi-gcc', '-O2', '-w'] + COMMON
     elif src.startswith('generated/'):
         opt = list(GEN)
@@ -87,7 +88,7 @@ def main():
     p.add_argument('--game-files', default='../releases/ExtremeRacers', help="the game's files for the installer, '' for none")
     p.add_argument('--plain-art', action='store_true', help='icon and LiveArea of assets/, not of ../livearea/')
     a = p.parse_args(); RELEASE[:] = [1] if a.release else []; CHECK[:] = [1] if a.check_alignment else []; TRACE[:] = [t for t in a.trace.split(',') if t]; os.makedirs('build/obj', exist_ok=True); os.makedirs('tmp', exist_ok=True)
-    src = [f for f in sorted(glob.glob('src/**/*.cpp', recursive=True)) + glob.glob('src/port/*.c') + [c for c in sorted(glob.glob(JPEG + '**/*.c', recursive=True)) if os.path.basename(c) not in INCLUDED] + sorted(glob.glob(DEFLATE + 'lib/*.c')) + sorted(glob.glob('generated/*/*.cpp')) + shaders()
+    src = [f for f in sorted(glob.glob('src/**/*.cpp', recursive=True)) + glob.glob('src/port/*.c') + [c for c in sorted(glob.glob(JPEG + '**/*.c', recursive=True)) if os.path.basename(c) not in INCLUDED] + sorted(glob.glob(DEFLATE + 'lib/*.c')) + sorted(glob.glob(LZMA + '*.c')) + sorted(glob.glob('generated/*/*.cpp')) + shaders()
            if not f.startswith(SKIP) and (not a.only or a.only in f)]
     objs, bad = [], 0
     with cf.ThreadPoolExecutor(a.j) as ex:

@@ -12,6 +12,7 @@ The source has no comments: these documents explain it.
 - The menus have no Quit button: it did nothing on the Vita. The options page has no graphics settings: resolution 960x544, 32 bits, shadows, textures at full size, filtering and car reflections are fixed.
 - Nothing is stretched on the 16:9 display. The menus stay 4:3 in the middle, and their backgrounds go on to the ends of the display, darker towards the ends. The instruments of a race keep their proportions and stay at their side. The race shows as much in height as the original at 4:3 (60 degrees) and more at the sides (91 degrees instead of 80).
 - The logo of GameTop stays for 2 seconds instead of 5, and any button skips it.
+- The hint for the nitro shows the Circle button in place of the word SPACE. The port makes that picture itself from the game's own (see [Files and loading](#files-and-loading)).
 - The game saves only when it is left with Quit. The port saves before and after each race and after the options page.
 - Fog is left out. The game uses it only on cars, from 0 to 800 metres, where it does not show.
 
@@ -46,7 +47,8 @@ The options page lists these buttons in place of the graphics settings.
 | `localnet.cpp` | The UDP connection of the engine to itself |
 | `console.cpp` | Engine messages in the log |
 | `snapshot.cpp` | Writes the memory to a file for `scripts/replay.py` |
-| `notice.cpp` | A message on the screen when the game files are missing |
+| `installer.cpp` | Unpacks the game from GameTop's installer and makes the hint for the nitro |
+| `notice.cpp` | A message or a progress bar on the screen: missing game files, unpacking, a crash |
 | `native.h`, `neon.h` | What the native functions share |
 | `main.cpp`, `window_extra.cpp`, others | Start, window, files |
 
@@ -83,6 +85,9 @@ The game moves the music to another part when a menu or a race begins (`BASS_Cha
 ## Files and loading
 
 - Since version 0.5 the installer holds the game's files in `app0:ExtremeRacers/`, so one VPK is enough. `ux0:data/ExtremeRacers/` comes first: a file there is used instead of the installer's, and everything the game and the port write goes there (settings and progress in `game/autoexec.cfg`, `registry.txt`, `er.log`). `file.cpp` lists both folders as one and makes the folders that a written file needs. A Vita that still has the game in `ux0:data/ExtremeRacers/` from an older version goes on using those files.
+- Since version 0.7 the port unpacks the game itself, with a progress bar, when its installer holds no game files, `ux0:data/ExtremeRacers/extreme_racers.exe` is there and one of the eight files it needs is missing (`installer.cpp`). It knows only GameTop's installer: Inno Setup 5.5.7, 41,751,216 bytes. Each file is its own LZMA stream at a fixed place in it; `scripts/inno_map.py` lists the places from the installer's own table. The five program files were stored with Inno Setup's filter for x86 calls, which the port undoes. Each file is written as `.part`, checked against its SHA-256 and only then renamed, so an unpacking that was broken off goes on at the next start. A `game/autoexec.cfg` that is there already is kept: it holds the progress. On the Vita it uses an LZMA dictionary of 8 MB.
+- The port also makes the hint for the nitro, `game/textures/lang_independent_gui/nitrohelp_txt.tga`, when it is in neither folder: it takes the picture from `game.pak`, clears the word SPACE and draws the Circle button there (`nitro_ring.h`, from `scripts/nitro_ring.py`). The result has the same bytes as the picture of `scripts/prepare.py`.
+- The display shows the progress bar until the game's first frame replaces it; only then does a thread free its memory. Freed at once, it crashed the emulator, which went on showing the freed memory.
 - `game.pak` is read into memory in the background from the start on, 43 MB. What the game asks for comes first. `preload=off` reads it from the card each time instead.
 - While a race is loaded the engine asks for about 690 files that do not exist. Each question cost 3 to 9 ms on the memory card. `file.cpp` answers them from the list of the folder.
 - The engine reads `autoexec.cfg` through `MultiByteToWideChar` with a buffer one character too short and relies on Windows filling it anyway. Before `kernel32.cpp` did the same, no key was bound and the car did not move.

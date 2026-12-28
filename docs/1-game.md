@@ -6,7 +6,7 @@ Extreme Racers is a racing game for Windows from GameTop, of 2008. GameTop gave 
 
 ## Files
 
-The installer is `extreme_racers.exe`, an Inno Setup 5.5.7 installer, SHA-256 `31f4f1565d4c21dd30fac82d5ad2ca62d4ec282a5b720b749ea0819b3b97b089`. innoextract 1.9 unpacks it into `original/raw/app/`. No trial, serial number or licence check was found in it.
+The installer is `extreme_racers.exe`, an Inno Setup 5.5.7 installer, SHA-256 `31f4f1565d4c21dd30fac82d5ad2ca62d4ec282a5b720b749ea0819b3b97b089`. innoextract 1.9 unpacks it into `original/raw/app/`; since version 0.7 the port unpacks the files it needs on the Vita itself ([Files and loading](2-port.md#files-and-loading)). No trial, serial number or licence check was found in it.
 
 | File | Job | Needed on the Vita |
 |---|---|---|
@@ -21,7 +21,7 @@ The installer is `extreme_racers.exe`, an Inno Setup 5.5.7 installer, SHA-256 `3
 | `bass.dll`, `bass_fx.dll` | Sound library | No, replaced by the port |
 | `desktop.exe`, `*.ico`, `*.url` | GameTop's own program and links | No |
 
-`scripts/prepare.py` copies the needed files unchanged into `releases/ExtremeRacers/` and adds one picture: the hint "Press SPACE to use nitro boost" with the circle button in place of the word SPACE. The game takes a file in the folder before the one in `game.pak`.
+`scripts/prepare.py` copies the needed files unchanged into `releases/ExtremeRacers/` and adds one picture: the hint "Press SPACE to use nitro boost" with the circle button in place of the word SPACE. The game takes a file in the folder before the one in `game.pak`. Since version 0.7 the port makes the same picture itself when it is missing.
 
 What `game.pak` holds, by type:
 
@@ -76,7 +76,7 @@ The four pictures in `docs/images/`, taken in the emulator, show the game's artw
 
 An entry for the [PSVitaAlive](https://github.com/VegettoSan/PSVitaAlive) store is ready in `psvitaalive/`, made at the user's request on 21 Dec 2026 in the format of the store's [App JSON Generator](https://vegettosan.github.io/PSVitaAlive/tools/app-generator/index.html). It has not been sent.
 
-- It links only to the installer of the release `v0.6` and to this repository. The icon is the port's own (`port/assets/icon0.png`); the four pictures of the game are those in `docs/images/`. The description and the requirements say what the README says: the game, the port, the results on a Vita and how to install it.
+- It links only to the installer of the release `v0.7` and to this repository. On 28 Dec 2026 that release was not published yet, at the user's word, so the link does not work until it is; the steps in the requirements are those of 0.7. The icon is the port's own (`port/assets/icon0.png`); the four pictures of the game are those in `docs/images/`. The long description is three sentences about the game only; the short description and the requirements follow the README.
 - The installer contains the game's code, translated, without GameTop's permission. The store accepts only files that the sender may share, so it may refuse or remove the entry, and GameTop may ask for it to be removed.
 - On 21 Dec 2026 the store's catalog had neither the ID `extreme-racers` nor the Title ID `ERACERS01`. The author `mctery` is there already, and `ports` with `racing` are official categories.
 - The store looks for new releases of this repository by itself and passes them on to everyone who has the port, when the tag is a plain higher version number such as `v0.7` and the release has exactly one `.vpk` file. So publish a release only after it was played on a Vita. The store then copies the installer to archive.org and points its link there.

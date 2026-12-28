@@ -7,7 +7,7 @@
 | VitaSDK | `$VITASDK`, or `tools/vitasdk/` | [vitasdk.org](https://vitasdk.org). `port/build.py` and `scripts/replay.py` take `$VITASDK` first |
 | Python 3 | `tools/venv/` | `python3 -m venv tools/venv`, then `tools/venv/bin/pip install capstone==5.0.7 Pillow`, and `unicorn` for the estimates |
 | libopenmpt 0.8.11 for the Vita | `tools/libopenmpt-src/vita/` | `scripts/libopenmpt.sh` downloads, checks and builds it, in about 5 minutes on an M1 Mac. On 21 Dec 2026 its 152 object files were the same, byte for byte, as those of the library that versions 0.1 to 0.4 were built with |
-| innoextract 1.9 | anywhere | `brew install innoextract` on a Mac |
+| innoextract 1.9 | anywhere | `brew install innoextract` on a Mac. Only to translate the game and for `scripts/prepare.py`: on the Vita the port unpacks the installer itself |
 | Vita3K | `emu/`, `emu2/` | Two copies, each with the firmware installed, for the tests |
 | Ghidra 12.2 and Java | `tools/ghidra/`, `tools/jdk/` | `scripts/ghidra/get.sh` downloads and checks them. Only for decompiling |
 
@@ -24,14 +24,16 @@ cd port
 ../tools/venv/bin/python build.py --release          # build/er.vpk with the game's files; without --release the translated code is built at -O1
 cp build/er.vpk ../releases/ExtremeRacers.vpk
 ../scripts/to_vita.sh vpk                            # to ux0:/downloads/ over VitaShell's FTP server
+../scripts/to_vita.sh exe                            # the installer original/extreme_racers.exe to ux0:/data/ExtremeRacers/
 ```
 
 - The version number is `s_version` in `port/src/port/main.cpp`; `build.py` writes it into the installer.
-- `build.py` puts the game's files from `releases/ExtremeRacers/` into the installer, in `app0:ExtremeRacers/` (45.6 MB in all). `--game-files ''` leaves them out; then they have to be in `ux0:data/ExtremeRacers/` (`scripts/to_vita.sh data`). An installer with the game's files is for your own Vita only.
+- `build.py` puts the game's files from `releases/ExtremeRacers/` into the installer, in `app0:ExtremeRacers/` (45.6 MB in all). `--game-files ''` leaves them out; then the port unpacks them from `ux0:data/ExtremeRacers/extreme_racers.exe` (`scripts/to_vita.sh exe`), or they have to be in `ux0:data/ExtremeRacers/` already (`scripts/to_vita.sh data`). An installer with the game's files is for your own Vita only.
 - `--plain-art` takes the icon and LiveArea of `port/assets/`, drawn by `scripts/plain_art.py`, even when `livearea/` is there. The installer of a release is built with `--game-files '' --plain-art`.
 - After a change of `NATIVE` in `generate_er.py`, that module has to be generated again.
 - `build.py` takes the icon and LiveArea from `livearea/` if it is there, else the plain ones from `port/assets/`. `scripts/livearea.py original/raw/app/game/game.pak livearea` makes them from the game's own menu picture, for your own Vita only.
-- `scripts/to_vita.sh vpk|data|log|check [address]`: the address of the Vita's FTP server is the second argument.
+- `scripts/to_vita.sh vpk|exe|data|log|check [address]`: the address of the Vita's FTP server is the second argument.
+- `original/extreme_racers.exe` is GameTop's installer, for `to_vita.sh exe` and `port/tests/unpack.sh`. On the owner's computer it is a link to the copy in the downloads folder.
 
 ## Settings
 
@@ -57,6 +59,8 @@ In `ux0:data/ExtremeRacers/er.cfg`, one per line:
 | Script in `scripts/` | Use |
 |---|---|
 | `prepare.py` | The files for the Vita, from the unpacked game |
+| `inno_map.py` | The places of the game's files in GameTop's installer, for the table in `port/src/port/installer.cpp` |
+| `nitro_ring.py` | The Circle button of the hint for the nitro, as `port/src/port/nitro_ring.h` |
 | `to_vita.sh` | Sends the installer and the files to the Vita and compares them, gets the log |
 | `libopenmpt.sh` | Builds libopenmpt for the Vita |
 | `livearea.py` | Bubble icon and LiveArea from the game's menu picture |
@@ -79,7 +83,7 @@ In `ux0:data/ExtremeRacers/er.cfg`, one per line:
 | `psvitaalive/` | Entry for the PSVitaAlive store, with its icon. Not sent yet | Yes |
 | `scripts/` | Preparing, installing, measuring, decompiling | Yes |
 | `analysis/` | Decompiled code and strings of the game (not in git), logs from a Vita (`vita_logs/`, in git) | Partly |
-| `original/` | The unpacked game | No |
+| `original/` | The unpacked game, and GameTop's installer | No |
 | `releases/` | The files for the Vita and the installers, which contain the game | No |
 | `livearea/` | Icon and LiveArea pictures made from the game's own menu picture by `scripts/livearea.py`. Without it the installer gets the plain ones in `port/assets/` | No |
 | `emu/`, `emu2/` | Two copies of Vita3K for tests | No |

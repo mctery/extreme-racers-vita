@@ -2,6 +2,32 @@
 
 The figures come from `er.log` on the Vita, with `timing_log=on` in `er.cfg`. `scripts/to_vita.sh log` gets it, and the logs are kept in `analysis/vita_logs/`.
 
+## Version 0.7
+
+Made on 22 Dec 2026: the port unpacks the game from GameTop's installer (see [Files and loading](2-port.md#files-and-loading)). Before it was sent, the data folder and the `eboot.bin` of 0.6 were copied to `vita/backup/extremeracers_2026-12-22_before_0.7/` of the top folder. `scripts/to_vita.sh exe` and `vpk` sent the installer and the VPK, both the same on the Vita by SHA-256. The data folder then held no game files, only the log, `registry.txt` and the progress in `game/`. The user installed first the release VPK with plain pictures, then the same `eboot.bin` with the pictures of `livearea/` for their own Vita (`releases/ExtremeRacers_0.7_own.vpk`, not published), and played (`er_2026-12-22_2126.log`).
+
+| | Version 0.7 |
+|---|---|
+| Unpacking | 7 of 8 files in 31.9 s; `game/autoexec.cfg` was there and kept. The hint for the nitro made. All files with the right sizes, no `.part` left |
+| Start until the main menu | 37.1 s with the unpacking, so about 5 s without it |
+| The progress | Kept: after the races `autoexec.cfg` differs from the copy before only in the last chosen race, car and colour |
+| Progress picture | Freed after the game's first frame, as in the emulator |
+| `game.pak` in memory after | 3.8 s |
+| Loading a race | 1.20 s, 1.35 s and 0.77 s |
+| Errors | None |
+
+`timing_log` was off, so the log has no frame rates.
+
+The user then played the whole championship with 0.7, from 22 to 26 Dec 2026, and reported on 28 Dec that the game was finished. The saved settings open the tenth race and the fifth car (`ui_last_open_mission "9"`, `ui_last_open_car "4"`), and the window backwards is on. Both logs begin anew at each start, so only the last session is left (`er_2026-12-28_2128.log`, and the game's own log `logfile_2026-12-28_2128.txt`, kept out of git): races 8, 9 and 10 of the championship on `trace03`, `trace06` and `trace02`.
+
+| | Last session with 0.7 |
+|---|---|
+| Start until the main menu | 5.1 s, without unpacking again |
+| `game.pak` in memory after | 3.4 s |
+| Loading a race | 1.30 s and 0.70 s, 1.14 s and 0.66 s, 1.25 s and 0.50 s |
+| Errors | None in `er.log`. The game's own log has only the warnings that it also writes in the emulator: missing fonts and models, `Invalid sound id`, and `snd_bass_StopSound` in each frame of the pause menu |
+| The hint for the nitro | The copy on the Vita has the SHA-256 of `scripts/prepare.py`'s picture. The game shows it only while `is_need_show_nitro_help` is 1, and on this Vita it has been 0 since the first race on 20 Dec, so the hint did not appear in 0.7 |
+
 ## Version 0.6
 
 Made on 21 Dec 2026: the window backwards ends at its frame (see [The display](2-port.md#the-display)). Otherwise the same as 0.5. `scripts/to_vita.sh vpk` sent it the same day, and the copy on the Vita has the same SHA-256; it was installed later that day. At the user's request `ux0:/data/ExtremeRacers/` was deleted before, so 0.6 is the first version on the Vita that reads the game only from its installer, and the progress started anew.
@@ -133,6 +159,7 @@ Once: `loading: menu|race after <ms>` from the last frame of a menu or race to t
 | 0.5 | 21 Dec 2026 | `ad694df9a661f44f63eae4f96335580c76aeddff61128a48228f9a6e65996a79`, 45.6 MB with the game's files |
 | 0.6 | 21 Dec 2026 | `9937be95f8ef6445531c6c35f37afbc97a7f87dbb66ccb8b465998d38d25d41e` |
 | 0.6, release on GitHub | 21 Dec 2026 | `8b00fb8e72974f5bcc4d18a006b52753ebdd632d8d28d90aa155adcba8dbf7f9`, without the game's files, plain pictures, the same `eboot.bin` |
+| 0.7 | 22 Dec 2026 | `fac4299fba8371f4de2aae75f3d0bcd6ee0e68e7bf5c05c581b215314c66241d`, without the game's files, plain pictures. Played on a Vita on 22 Dec 2026 |
 
 `releases/ExtremeRacers.vpk` is the newest, `releases/old/` holds the others. Only the installer of the release, without the game's files, is published (see [Rights](1-game.md#rights)). None of the versions reads new settings from `er.cfg`, so the data folder on the Vita stays as it is when a new version is installed. The settings and the progress are in `ux0:data/ExtremeRacers/game/autoexec.cfg`.
 

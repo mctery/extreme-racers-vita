@@ -3,6 +3,7 @@
 /analysis/*
 !/analysis/vita_logs/
 /analysis/vita_logs/*.cfg
+/analysis/vita_logs/logfile_*.txt
 /port/generated/
 /port/analysis_*.json
 *.exe
