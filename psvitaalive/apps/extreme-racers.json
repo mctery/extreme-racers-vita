@@ -25,6 +25,13 @@
       "rec": true
     },
     {
+      "t": "Game Files",
+      "n": "Extreme Racers",
+      "u": "https://archive.org/download/extreme-racers_202612/extreme_racers.exe",
+      "sz": 41733325,
+      "xp": "ux0:data/ExtremeRacers"
+    },
+    {
       "t": "Repository",
       "n": "GitHub",
       "u": "https://github.com/mctery/extreme-racers-vita"
