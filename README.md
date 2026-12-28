@@ -73,7 +73,7 @@ done
 ../tools/venv/bin/python build.py --release --game-files '' --plain-art
 ```
 
-The installer is `port/build/er.vpk`. How the port works in detail is in the [README of version 0.7](https://github.com/mctery/extreme-racers-vita/blob/v0.7/README.md#how-the-port-works).
+The installer is `port/build/er.vpk`. How the port works in detail is in the [README of version 0.7](https://github.com/mctery/extreme-racers-vita/blob/5d8b657/README.md#how-the-port-works).
 
 ## Rights
 
