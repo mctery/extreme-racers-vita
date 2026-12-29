@@ -29,15 +29,25 @@
   "rp": "https://github.com/mctery/extreme-racers-vita/releases/tag/v0.7",
   "l": [
     {
-      "t": "Repository",
-      "n": "GitHub",
-      "u": "https://github.com/mctery/extreme-racers-vita"
-    },
-    {
       "t": "Download",
       "n": "VPK",
       "u": "https://github.com/mctery/extreme-racers-vita/releases/download/v0.7/ExtremeRacers.vpk",
       "rec": true
+    },
+    {
+      "t": "Game Files",
+      "n": "Game Files",
+      "u": "https://archive.org/download/extreme-racers_202612/extreme_racers.exe",
+      "sz": 41751216,
+      "xp": "ux0:data/ExtremeRacers/",
+      "ips": [
+        "ExtremeRacers"
+      ]
+    },
+    {
+      "t": "Repository",
+      "n": "GitHub",
+      "u": "https://github.com/mctery/extreme-racers-vita"
     }
   ]
 }
